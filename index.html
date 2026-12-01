@@ -45,12 +45,10 @@
       will-change: transform;
     }
 
-    /* Zoom sutil en toda la escena al tocar una tecla */
     .app.key-zoom {
       transform: scale(1.028);
     }
 
-    /* Viñeta/pulso de zoom al marcar tecla */
     .key-flash {
       position: fixed;
       inset: 0;
@@ -94,10 +92,19 @@
     .topbar-right {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
       font-size: 0.74rem;
       color: var(--text-muted);
       letter-spacing: 0.08em;
+    }
+
+    .top-action {
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .top-action:hover, .top-action:active {
+      color: var(--text);
     }
 
     .center-stage {
@@ -139,7 +146,6 @@
       will-change: transform;
     }
 
-    /* Zoom focalizado en la barra al tocar una tecla */
     .search-form.key-zoom {
       transform: scale(1.05);
       border-color: rgba(255, 255, 255, 0.55);
@@ -309,7 +315,6 @@
       border-color: var(--border-strong);
     }
 
-    /* Letras súper grandes y más lentas al catapultarse */
     .catapult-letter {
       position: fixed;
       left: var(--start-x, 50vw);
@@ -544,7 +549,8 @@
         <span>B Ξ N Λ V</span>
       </div>
       <div class="topbar-right">
-        <span id="resetBtn" style="cursor:pointer;">REINICIAR</span>
+        <span class="top-action" id="soundToggleBtn">SONIDO: ON</span>
+        <span class="top-action" id="resetBtn">REINICIAR</span>
       </div>
     </header>
 
@@ -575,7 +581,7 @@
 
         <div class="quick-row">
           <button class="quick-phrase" id="quickPhraseBtn" type="button">
-            Escribir: "equipos necesarios para volar"
+            Auto-escribir: "equipos necesarios para volar"
           </button>
         </div>
       </div>
@@ -628,8 +634,105 @@
     const animatedChars = document.getElementById('animatedChars');
     const clearBtn = document.getElementById('clearBtn');
     const resetBtn = document.getElementById('resetBtn');
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
     const quickPhraseBtn = document.getElementById('quickPhraseBtn');
     document.getElementById('countLabel').textContent = `${PRODUCTOS.length} resultados`;
+
+    // Síntesis de audio para tecleo y aterrizaje de letra
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playKeySound(isSpace = false) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+
+      // Golpe grave / cuerpo de tecla mecánica sobria
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const baseFreq = isSpace ? 135 : 185 + (Math.random() - 0.5) * 32;
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(baseFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(52, now + 0.055);
+
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.065);
+
+      // Clic transitorio breve
+      const bufferSize = Math.floor(ctx.sampleRate * 0.018);
+      const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+      }
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = noiseBuffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(isSpace ? 1100 : 2200 + Math.random() * 600, now);
+      filter.Q.setValueAtTime(1.8, now);
+
+      const noiseGain = ctx.createGain();
+      noiseGain.gain.setValueAtTime(0.14, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
+
+      noise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(ctx.destination);
+      noise.start(now);
+    }
+
+    function playLandingImpact() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(120, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.08);
+
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.09);
+    }
+
+    soundToggleBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundToggleBtn.textContent = `SONIDO: ${soundEnabled ? 'ON' : 'OFF'}`;
+      if (soundEnabled) {
+        getAudioCtx();
+        playKeySound(false);
+      }
+    });
 
     let zoomTimeout = null;
 
@@ -776,6 +879,7 @@
 
       setTimeout(() => {
         searchForm.classList.add('impact');
+        playLandingImpact();
         setTimeout(() => searchForm.classList.remove('impact'), 150);
       }, 480);
 
@@ -818,10 +922,14 @@
       });
     }
 
-    animatedDisplay.addEventListener('click', () => input.focus());
+    animatedDisplay.addEventListener('click', () => {
+      getAudioCtx();
+      input.focus();
+    });
 
     input.addEventListener('keydown', (e) => {
       if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Enter') {
+        getAudioCtx();
         triggerKeyZoom();
       }
     });
@@ -831,6 +939,7 @@
       triggerKeyZoom();
       if (currentText.length > prevText.length) {
         const addedChar = currentText.slice(prevText.length).slice(-1);
+        playKeySound(addedChar === ' ');
         catapultChar(addedChar);
       }
       prevText = currentText;
@@ -839,6 +948,8 @@
 
     searchForm.addEventListener('submit', (e) => {
       e.preventDefault();
+      getAudioCtx();
+      playKeySound(false);
       if (!input.value.trim()) {
         input.value = 'equipos necesarios para volar';
         prevText = input.value;
@@ -848,6 +959,7 @@
     });
 
     quickPhraseBtn.addEventListener('click', () => {
+      getAudioCtx();
       const phrase = 'equipos necesarios para volar';
       resetScene();
       let i = 0;
@@ -857,6 +969,7 @@
         prevText = input.value;
         renderAnimatedText(input.value);
         triggerKeyZoom();
+        playKeySound(ch === ' ');
         catapultChar(ch);
         i++;
         if (i >= phrase.length) clearInterval(autoTimer);
