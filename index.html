@@ -36,7 +36,7 @@
       position: relative;
       width: 100%;
       height: 100%;
-      max-width: 980px;
+      max-width: 1020px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -78,10 +78,7 @@
     }
 
     .search-wrap {
-      margin-top: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      margin-top: 14px;
     }
 
     .search-box {
@@ -91,7 +88,7 @@
       border: 1px solid var(--border-strong);
       border-radius: 14px;
       padding: 0 14px;
-      height: 52px;
+      height: 50px;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
@@ -132,13 +129,8 @@
       cursor: pointer;
     }
 
-    .btn-ghost:active {
-      transform: scale(0.96);
-      color: var(--text);
-    }
-
     .results-bar {
-      margin-top: 16px;
+      margin-top: 14px;
       display: flex;
       justify-content: space-between;
       font-size: 0.75rem;
@@ -234,8 +226,8 @@
       z-index: 30;
     }
 
-    /* Marco blanco puro inspirado en fichas de producto */
     .photo-box {
+      position: relative;
       flex: 1;
       background: #ffffff;
       border-radius: 11px;
@@ -252,6 +244,33 @@
       max-height: 100%;
       object-fit: contain;
       pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+
+    /* Indicadores de múltiples fotos por tarjeta */
+    .photo-dots {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.14);
+      padding: 3px 7px;
+      border-radius: 999px;
+    }
+
+    .photo-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+
+    .photo-dot.active {
+      background: #111111;
+      transform: scale(1.2);
     }
 
     @media (max-width: 720px) {
@@ -262,7 +281,7 @@
         padding: 10px 14px;
       }
       .photo-box {
-        width: 108px;
+        width: 112px;
         height: 100%;
         flex: none;
         margin-bottom: 0;
@@ -281,7 +300,6 @@
       color: var(--text);
     }
 
-    /* Selectores técnicos sobrios estilo ficha de hardware */
     .spec-tags {
       display: flex;
       gap: 6px;
@@ -319,83 +337,133 @@
           <circle cx="11" cy="11" r="7"></circle>
           <path d="M20 20L16.5 16.5" stroke-linecap="round"></path>
         </svg>
-        <input
-          id="searchInput"
-          type="text"
-          autocomplete="off"
-          spellcheck="false"
-          placeholder="Buscar..."
-        />
+        <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Buscar..." />
         <button class="btn-ghost" id="clearBtn" type="button">Limpiar</button>
       </div>
     </section>
 
     <div class="results-bar" id="resultsBar">
-      <span>3 resultados</span>
+      <span id="countLabel">3 resultados</span>
       <span>Desliza para lanzar</span>
     </div>
 
-    <main class="stage">
+    <main class="stage" id="stage">
       <div class="empty-hint" id="emptyHint">Escribe para buscar el equipo</div>
-
-      <!-- 1. DRON -->
-      <div class="slot">
-        <article class="card">
-          <div class="photo-box">
-            <img src="img/pavo20.png" alt="Pavo20 Pro II" />
-          </div>
-          <div class="card-body">
-            <div class="card-title">Pavo20 Pro II</div>
-            <div class="spec-tags">
-              <span class="spec-tag">4S</span>
-              <span class="spec-tag">O4 Pro</span>
-              <span class="spec-tag">Cinewhoop</span>
-            </div>
-          </div>
-        </article>
-      </div>
-
-      <!-- 2. RADIOMASTER -->
-      <div class="slot">
-        <article class="card">
-          <div class="photo-box">
-            <img src="img/radiomaster.png" alt="RadioMaster TX12 Mark II" />
-          </div>
-          <div class="card-body">
-            <div class="card-title">TX12 Mark II</div>
-            <div class="spec-tags">
-              <span class="spec-tag">ELRS</span>
-              <span class="spec-tag">Radio</span>
-            </div>
-          </div>
-        </article>
-      </div>
-
-      <!-- 3. GOGGLES N3 -->
-      <div class="slot">
-        <article class="card">
-          <div class="photo-box">
-            <img src="img/goggles.png" alt="DJI Goggles N3" />
-          </div>
-          <div class="card-body">
-            <div class="card-title">DJI Goggles N3</div>
-            <div class="spec-tags">
-              <span class="spec-tag">1080p</span>
-              <span class="spec-tag">FPV</span>
-            </div>
-          </div>
-        </article>
-      </div>
     </main>
   </div>
 
   <script>
+    // AQUÍ AGREGAS TODAS LAS FOTOS QUE QUIERAS POR CADA PRODUCTO
+    const PRODUCTOS = [
+      {
+        titulo: "Pavo20 Pro II",
+        tags: ["4S", "O4 Pro", "Cinewhoop"],
+        fotos: [
+          "img/pavo20-1.png",
+          "img/pavo20-2.png",
+          "img/pavo20-3.png"
+        ]
+      },
+      {
+        titulo: "TX12 Mark II",
+        tags: ["ELRS", "Radio"],
+        fotos: [
+          "img/radiomaster-1.png",
+          "img/radiomaster-2.png"
+        ]
+      },
+      {
+        titulo: "DJI Goggles N3",
+        tags: ["1080p", "FPV"],
+        fotos: [
+          "img/goggles-1.png",
+          "img/goggles-2.png"
+        ]
+      }
+    ];
+
+    const stage = document.getElementById('stage');
     const input = document.getElementById('searchInput');
     const clearBtn = document.getElementById('clearBtn');
     const resetBtn = document.getElementById('resetBtn');
     const resultsBar = document.getElementById('resultsBar');
     const emptyHint = document.getElementById('emptyHint');
-    const cards = Array.from(document.querySelectorAll('.card'));
+    document.getElementById('countLabel').textContent = `${PRODUCTOS.length} resultados`;
+
+    // Genera un placeholder limpio si aún no has puesto los archivos en img/
+    function fallbackSvg(label) {
+      const encoded = encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160">
+          <rect width="240" height="160" fill="#ffffff"/>
+          <rect x="24" y="24" width="192" height="112" rx="12" fill="none" stroke="#d4d4d8" stroke-dasharray="6 4" stroke-width="2"/>
+          <text x="120" y="85" font-family="sans-serif" font-size="13" fill="#71717a" text-anchor="middle">${label}</text>
+        </svg>`
+      );
+      return `data:image/svg+xml;utf8,${encoded}`;
+    }
+
+    const cards = [];
+
+    PRODUCTOS.forEach((prod) => {
+      const slot = document.createElement('div');
+      slot.className = 'slot';
+
+      const card = document.createElement('article');
+      card.className = 'card';
+
+      let currentPhoto = 0;
+
+      const photoBox = document.createElement('div');
+      photoBox.className = 'photo-box';
+
+      const img = document.createElement('img');
+      img.alt = prod.titulo;
+      img.src = prod.fotos[0];
+      img.onerror = () => { img.src = fallbackSvg(`${prod.titulo} (${currentPhoto + 1})`); };
+      photoBox.appendChild(img);
+
+      // Si el producto tiene más de 1 foto, añade los puntos para cambiar entre ellas
+      if (prod.fotos.length > 1) {
+        const dots = document.createElement('div');
+        dots.className = 'photo-dots';
+        prod.fotos.forEach((src, idx) => {
+          const dot = document.createElement('span');
+          dot.className = 'photo-dot' + (idx === 0 ? ' active' : '');
+          dot.addEventListener('pointerdown', (e) => {
+            e.stopPropagation();
+            currentPhoto = idx;
+            img.src = prod.fotos[idx];
+            dots.querySelectorAll('.photo-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+          });
+          dots.appendChild(dot);
+        });
+        photoBox.appendChild(dots);
+      }
+
+      const body = document.createElement('div');
+      body.className = 'card-body';
+
+      const title = document.createElement('div');
+      title.className = 'card-title';
+      title.textContent = prod.titulo;
+
+      const tagsWrap = document.createElement('div');
+      tagsWrap.className = 'spec-tags';
+      prod.tags.forEach((t) => {
+        const span = document.createElement('span');
+        span.className = 'spec-tag';
+        span.textContent = t;
+        tagsWrap.appendChild(span);
+      });
+
+      body.appendChild(title);
+      body.appendChild(tagsWrap);
+      card.appendChild(photoBox);
+      card.appendChild(body);
+      slot.appendChild(card);
+      stage.appendChild(slot);
+      cards.push(card);
+    });
 
     let visible = false;
 
@@ -430,21 +498,17 @@
 
     input.addEventListener('input', (e) => {
       const text = e.target.value.trim();
-      if (text.length >= 4) {
-        showCards();
-      } else if (text.length === 0) {
-        resetScene();
-      }
+      if (text.length >= 4) showCards();
+      else if (text.length === 0) resetScene();
     });
 
     clearBtn.addEventListener('click', resetScene);
     resetBtn.addEventListener('click', resetScene);
 
+    // Física de arrastre y disparo hacia el ángulo exacto del dedo
     cards.forEach((card) => {
-      let startX = 0, startY = 0;
-      let dx = 0, dy = 0;
-      let lastX = 0, lastY = 0, lastT = 0;
-      let vx = 0, vy = 0;
+      let startX = 0, startY = 0, dx = 0, dy = 0;
+      let lastX = 0, lastY = 0, lastT = 0, vx = 0, vy = 0;
       let dragging = false;
 
       card.addEventListener('pointerdown', (e) => {
@@ -452,7 +516,6 @@
         dragging = true;
         card.setPointerCapture(e.pointerId);
         card.classList.add('dragging');
-
         startX = lastX = e.clientX;
         startY = lastY = e.clientY;
         lastT = performance.now();
@@ -463,16 +526,13 @@
         if (!dragging) return;
         const now = performance.now();
         const dt = Math.max(now - lastT, 8);
-
         dx = e.clientX - startX;
         dy = e.clientY - startY;
         vx = (e.clientX - lastX) / dt;
         vy = (e.clientY - lastY) / dt;
-
         lastX = e.clientX;
         lastY = e.clientY;
         lastT = now;
-
         card.style.transform = `translate3d(${dx}px, ${dy}px, 0) rotate(${dx * 0.045}deg) scale(1.03)`;
       });
 
@@ -496,12 +556,8 @@
           uy /= mag;
 
           const span = Math.max(window.innerWidth, window.innerHeight) * 1.45;
-          const tx = dx + ux * span;
-          const ty = dy + uy * span;
-          const rot = ux * 28;
-
           card.style.transition = 'transform 0.48s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.42s ease-out';
-          card.style.transform = `translate3d(${tx}px, ${ty}px, 0) rotate(${rot}deg) scale(0.92)`;
+          card.style.transform = `translate3d(${dx + ux * span}px, ${dy + uy * span}px, 0) rotate(${ux * 28}deg) scale(0.92)`;
           card.style.opacity = '0';
         } else {
           card.style.transition = 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
