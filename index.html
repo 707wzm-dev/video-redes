@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>B Ξ N Λ V · STORE</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #121216;
+      --surface-elevated: #18181e;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f4f4f6;
+      --text-muted: #8b8b96;
+      --accent: #e4e4e7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      overflow: hidden;
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 18px 24px;
+    }
+
+    /* Barra superior estilo plataforma minimalista */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+    }
+
+    .topbar-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .badge-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+    }
+
+    /* Sección buscador */
+    .search-section {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 0 14px;
+      height: 52px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-box:focus-within {
+      border-color: rgba(255, 255, 255, 0.35);
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.04);
+    }
+
+    .search-icon {
+      width: 18px;
+      height: 18px;
+      color: var(--text-muted);
+      margin-right: 12px;
+      flex-shrink: 0;
+    }
+
+    #searchInput {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 0.98rem;
+      letter-spacing: 0.01em;
+      user-select: text;
+    }
+
+    #searchInput::placeholder {
+      color: #565661;
+    }
+
+    .action-btn {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      margin-left: 8px;
+      white-space: nowrap;
+    }
+
+    .action-btn:active {
+      transform: scale(0.96);
+      color: var(--text);
+    }
+
+    /* Sugerencias discretas */
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .chip:hover, .chip:active {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    /* Estado de resultados */
+    .results-header {
+      margin-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .results-header.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Escenario donde viven las 3 tarjetas */
+    .stage {
+      position: relative;
+      flex: 1;
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      align-items: center;
+    }
+
+    @media (max-width: 680px) {
+      .stage {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(3, 1fr);
+        gap: 12px;
+      }
+    }
+
+    .empty-state {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #4b4b55;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .empty-state.hidden {
+      opacity: 0;
+    }
+
+    .empty-state p {
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+    }
+
+    /* Tarjeta de producto lanzable */
+    .card-slot {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 150px;
+      border-radius: 18px;
+      border: 1px dashed rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .product-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(160deg, #17171d 0%, #101014 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      touch-action: none;
+      cursor: grab;
+      opacity: 0;
+      transform: translateY(22px) scale(0.95);
+      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.2s ease;
+      will-change: transform, opacity;
+      z-index: 2;
+    }
+
+    .product-card.shown {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .product-card.dragging {
+      transition: none;
+      cursor: grabbing;
+      border-color: rgba(255, 255, 255, 0.4);
+      z-index: 20;
+    }
+
+    .product-card.launched {
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .card-image-wrap {
+      flex: 1;
+      margin: 8px 0;
+      border-radius: 12px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 10px;
+    }
+
+    .card-image-wrap img {
+      max-width: 100%;
+      max-height: 130px;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    @media (max-width: 680px) {
+      .product-card {
+        flex-direction: row;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 16px;
+      }
+      .card-image-wrap {
+        width: 112px;
+        height: 100%;
+        flex: none;
+        margin: 0;
+      }
+      .card-image-wrap img {
+        max-height: 92px;
+      }
+      .card-info {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 6px;
+      }
+    }
+
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 0.01em;
+    }
+
+    .card-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.74rem;
+    }
+
+    .price {
+      color: var(--text);
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+
+    .stock {
+      color: #9ca3af;
+      font-size: 0.68rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>B Ξ N Λ V · GEAR</span>
+      </div>
+      <div class="topbar-meta">
+        <span class="badge-pill">FPV SYSTEM</span>
+        <span id="resetTrigger" style="cursor:pointer;">CATÁLOGO</span>
+      </div>
+    </header>
+
+    <section class="search-section">
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20L16.5 16.5" stroke-linecap="round"></path>
+        </svg>
+        <input
+          id="searchInput"
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Buscar equipamiento..."
+        />
+        <button class="action-btn" id="clearBtn" type="button" title="Reiniciar escena">Limpiar</button>
+      </div>
+
+      <div class="chips">
+        <button class="chip" type="button" data-query="equipos necesarios para volar">equipos necesarios para volar</button>
+        <button class="chip" type="button" data-query="cinewhoop 4s">cinewhoop 4s</button>
+        <button class="chip" type="button" data-query="control & visión">control &amp; visión</button>
+      </div>
+    </section>
+
+    <div class="results-header" id="resultsHeader">
+      <span id="resultsCount">3 elementos encontrados</span>
+      <span>Desliza para extraer</span>
+    </div>
+
+    <main class="stage" id="stage">
+      <div class="empty-state" id="emptyState">
+        <p>Escribe en el buscador para desplegar el equipo</p>
+      </div>
+
+      <!-- TARJETA 1: DRON + BATERÍA -->
+      <div class="card-slot">
+        <article class="product-card" data-index="0">
+          <div class="card-image-wrap">
+            <!-- Reemplaza src por la ruta de tu foto recortada en fondo blanco, ej: img/pavo20.png -->
+            <img src="img/pavo20.png" alt="Pavo20 Pro II + 4S" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22140%22 viewBox=%220 0 200 140%22><rect width=%22200%22 height=%22140%22 fill=%22%23ffffff%22/><circle cx=%2255%22 cy=%2245%22 r=%2222%22 fill=%22none%22 stroke=%22%23111%22 stroke-width=%224%22/><circle cx=%22145%22 cy=%2245%22 r=%2222%22 fill=%22none%22 stroke=%22%23111%22 stroke-width=%224%22/><circle cx=%2255%22 cy=%2295%22 r=%2222%22 fill=%22none%22 stroke=%22%23111%22 stroke-width=%224%22/><circle cx=%22145%22 cy=%2295%22 r=%2222%22 fill=%22none%22 stroke=%22%23111%22 stroke-width=%224%22/><rect x=%2276%22 y=%2254%22 width=%2248%22 height=%2232%22 rx=%228%22 fill=%22%23111%22/></svg>'" />
+          </div>
+          <div class="card-info">
+            <div class="card-top">
+              <span>UNIDAD 01</span>
+              <span>READY</span>
+            </div>
+            <div class="card-title">Pavo20 Pro II + LiHV 4S</div>
+            <div class="card-sub">Cinewhoop · DJI O4 Air Unit Pro</div>
+            <div class="card-footer">
+              <span class="price">SETUP VUELO</span>
+              <span class="stock">EN LÍNEA</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- TARJETA 2: RADIOMASTER -->
+      <div class="card-slot">
+        <article class="product-card" data-index="1">
+          <div class="card-image-wrap">
+            <!-- Reemplaza src por la ruta de tu foto recortada en fondo blanco, ej: img/radiomaster.png -->
+            <img src="img/radiomaster.png" alt="RadioMaster TX12" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22140%22 viewBox=%220 0 200 140%22><rect width=%22200%22 height=%22140%22 fill=%22%23ffffff%22/><rect x=%2242%22 y=%2232%22 width=%22116%22 height=%2276%22 rx=%2214%22 fill=%22%23111%22/><circle cx=%2274%22 cy=%2270%22 r=%2215%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%223%22/><circle cx=%22126%22 cy=%2270%22 r=%2215%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%223%22/></svg>'" />
+          </div>
+          <div class="card-info">
+            <div class="card-top">
+              <span>UNIDAD 02</span>
+              <span>ELRS</span>
+            </div>
+            <div class="card-title">RadioMaster TX12 MKII</div>
+            <div class="card-sub">Control de precisión · Enlace directo</div>
+            <div class="card-footer">
+              <span class="price">CONTROL</span>
+              <span class="stock">EN LÍNEA</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- TARJETA 3: GOGGLES N3 -->
+      <div class="card-slot">
+        <article class="product-card" data-index="2">
+          <div class="card-image-wrap">
+            <!-- Reemplaza src por la ruta de tu foto recortada en fondo blanco, ej: img/goggles.png -->
+            <img src="img/goggles.png" alt="DJI Goggles N3" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22140%22 viewBox=%220 0 200 140%22><rect width=%22200%22 height=%22140%22 fill=%22%23ffffff%22/><rect x=%2238%22 y=%2242%22 width=%22124%22 height=%2256%22 rx=%2216%22 fill=%22%23111%22/><rect x=%2252%22 y=%2254%22 width=%2296%22 height=%2232%22 rx=%228%22 fill=%22%232b2b33%22/></svg>'" />
+          </div>
+          <div class="card-info">
+            <div class="card-top">
+              <span>UNIDAD 03</span>
+              <span>O4 HD</span>
+            </div>
+            <div class="card-title">DJI Goggles N3</div>
+            <div class="card-sub">Visión inmersiva · Baja latencia</div>
+            <div class="card-footer">
+              <span class="price">VISIÓN</span>
+              <span class="stock">EN LÍNEA</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const searchInput = document.getElementById('searchInput');
+    const clearBtn = document.getElementById('clearBtn');
+    const resultsHeader = document.getElementById('resultsHeader');
+    const emptyState = document.getElementById('emptyState');
+    const cards = Array.from(document.querySelectorAll('.product-card'));
+    const chips = Array.from(document.querySelectorAll('.chip'));
+
+    let cardsVisible = false;
+    let typingTimer = null;
+
+    function revealCards() {
+      if (cardsVisible) return;
+      cardsVisible = true;
+      emptyState.classList.add('hidden');
+      resultsHeader.classList.add('visible');
+
+      cards.forEach((card, i) => {
+        card.classList.remove('launched', 'dragging');
+        card.style.transition = '';
+        card.style.transform = '';
+        card.style.opacity = '';
+        setTimeout(() => {
+          card.classList.add('shown');
+        }, i * 110);
+      });
+    }
+
+    function resetAll() {
+      clearInterval(typingTimer);
+      cardsVisible = false;
+      searchInput.value = '';
+      emptyState.classList.remove('hidden');
+      resultsHeader.classList.remove('visible');
+
+      cards.forEach((card) => {
+        card.classList.remove('shown', 'launched', 'dragging');
+        card.style.transition = '';
+        card.style.transform = '';
+        card.style.opacity = '';
+      });
+    }
+
+    // Mostrar tarjetas cuando escribes en el teclado (a partir de 4 letras)
+    searchInput.addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      if (val.length >= 4) {
+        revealCards();
+      } else if (val.length === 0) {
+        resetAll();
+      }
+    });
+
+    // Escritura automática suave si tocas una sugerencia (útil si quieres una toma sin errores de dedo)
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const targetText = chip.dataset.query;
+        resetAll();
+        let idx = 0;
+        typingTimer = setInterval(() => {
+          searchInput.value += targetText[idx];
+          idx++;
+          if (idx === 5) revealCards();
+          if (idx >= targetText.length) {
+            clearInterval(typingTimer);
+          }
+        }, 42);
+      });
+    });
+
+    clearBtn.addEventListener('click', resetAll);
+    document.getElementById('resetTrigger').addEventListener('click', resetAll);
+
+    // Física táctil: arrastrar y disparar hacia cualquier dirección del dedo
+    cards.forEach((card) => {
+      let startX = 0;
+      let startY = 0;
+      let currentX = 0;
+      let currentY = 0;
+      let lastX = 0;
+      let lastY = 0;
+      let lastTime = 0;
+      let vx = 0;
+      let vy = 0;
+      let isDragging = false;
+
+      card.addEventListener('pointerdown', (e) => {
+        if (!card.classList.contains('shown') || card.classList.contains('launched')) return;
+        isDragging = true;
+        card.setPointerCapture(e.pointerId);
+        card.classList.add('dragging');
+
+        startX = e.clientX;
+        startY = e.clientY;
+        lastX = startX;
+        lastY = startY;
+        lastTime = performance.now();
+        vx = 0;
+        vy = 0;
+      });
+
+      card.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const now = performance.now();
+        const dt = Math.max(now - lastTime, 8);
+
+        currentX = e.clientX - startX;
+        currentY = e.clientY - startY;
+
+        vx = (e.clientX - lastX) / dt;
+        vy = (e.clientY - lastY) / dt;
+
+        lastX = e.clientX;
+        lastY = e.clientY;
+        lastTime = now;
+
+        const rotate = currentX * 0.045;
+        card.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) rotate(${rotate}deg) scale(1.03)`;
+      });
+
+      function releaseCard(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        card.classList.remove('dragging');
+        if (card.hasPointerCapture && card.hasPointerCapture(e.pointerId)) {
+          card.releasePointerCapture(e.pointerId);
+        }
+
+        const distance = Math.hypot(currentX, currentY);
+        const speed = Math.hypot(vx, vy);
+
+        // Si deslizaste con intención o distancia, sale disparada en el vector exacto del gesto
+        if (distance > 55 || speed > 0.35) {
+          card.classList.add('launched');
+
+          // Vector normalizado de dirección
+          let dirX = vx !== 0 || vy !== 0 ? vx : currentX;
+          let dirY = vx !== 0 || vy !== 0 ? vy : currentY;
+          const mag = Math.hypot(dirX, dirY) || 1;
+          dirX /= mag;
+          dirY /= mag;
+
+          const launchDistance = Math.max(window.innerWidth, window.innerHeight) * 1.45;
+          const targetX = currentX + dirX * launchDistance;
+          const targetY = currentY + dirY * launchDistance;
+          const spin = dirX * 28;
+
+          card.style.transition = 'transform 0.48s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.42s ease-out';
+          card.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) rotate(${spin}deg) scale(0.92)`;
+          card.style.opacity = '0';
+        } else {
+          // Vuelve suavemente a su lugar si apenas se tocó
+          card.style.transition = 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
+          card.style.transform = 'translate3d(0, 0, 0) rotate(0deg) scale(1)';
+        }
+
+        currentX = 0;
+        currentY = 0;
+      }
+
+      card.addEventListener('pointerup', releaseCard);
+      card.addEventListener('pointercancel', releaseCard);
+    });
+  </script>
+</body>
+</html>
