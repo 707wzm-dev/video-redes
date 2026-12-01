@@ -8,9 +8,9 @@
     :root {
       --bg: #08080a;
       --surface: #111115;
-      --surface-elevated: #17171c;
+      --surface-elevated: #18181e;
       --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.18);
+      --border-strong: rgba(255, 255, 255, 0.2);
       --text: #f4f4f6;
       --text-muted: #8a8a95;
     }
@@ -36,7 +36,7 @@
       position: relative;
       width: 100%;
       height: 100%;
-      max-width: 1020px;
+      max-width: 1040px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -49,6 +49,7 @@
       justify-content: space-between;
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
     }
 
     .brand {
@@ -77,65 +78,201 @@
       letter-spacing: 0.08em;
     }
 
-    .search-wrap {
-      margin-top: 14px;
+    /* Zona central: al inicio ocupa el centro con la barra grande; al buscar sube para dar espacio a las tarjetas */
+    .center-stage {
+      position: relative;
+      flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      transition: flex 0.45s cubic-bezier(0.22, 1, 0.36, 1), padding 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 10;
     }
 
-    .search-box {
+    .app.has-results .center-stage {
+      flex: 0 0 auto;
+      justify-content: flex-start;
+      padding-top: 12px;
+    }
+
+    .search-center-box {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-form {
       position: relative;
       display: flex;
       align-items: center;
       background: var(--surface);
       border: 1px solid var(--border-strong);
-      border-radius: 14px;
-      padding: 0 14px;
-      height: 50px;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      border-radius: 18px;
+      padding: 0 10px 0 18px;
+      height: 68px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
     }
 
-    .search-box.impact {
-      border-color: rgba(255, 255, 255, 0.55);
-      box-shadow: 0 0 18px rgba(255, 255, 255, 0.09);
+    .search-form.impact {
+      border-color: rgba(255, 255, 255, 0.6);
+      box-shadow: 0 0 26px rgba(255, 255, 255, 0.12);
+      transform: scale(1.012);
     }
 
     .search-icon {
-      width: 18px;
-      height: 18px;
+      width: 22px;
+      height: 22px;
       color: var(--text-muted);
-      margin-right: 12px;
+      margin-right: 14px;
       flex-shrink: 0;
     }
 
-    #searchInput {
+    /* Capa de letras animadas dentro de la barra */
+    .animated-display {
+      position: relative;
       flex: 1;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .placeholder-text {
+      color: #555560;
+      font-size: 1.15rem;
+      letter-spacing: 0.01em;
+    }
+
+    .animated-chars {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      font-size: 1.18rem;
+      font-weight: 500;
+      color: var(--text);
+      letter-spacing: 0.01em;
+      white-space: pre;
+    }
+
+    .char-item {
+      display: inline-block;
+      animation: charWave 1.6s ease-in-out infinite, charPop 0.24s cubic-bezier(0.2, 1.2, 0.4, 1) forwards;
+      animation-delay: calc(var(--i) * 0.045s), 0s;
+      will-change: transform;
+    }
+
+    @keyframes charPop {
+      0% {
+        transform: translateY(-6px) scale(1.35);
+      }
+      100% {
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes charWave {
+      0%, 100% {
+        transform: translateY(0px);
+        color: var(--text);
+      }
+      50% {
+        transform: translateY(-2.5px);
+        color: #ffffff;
+      }
+    }
+
+    .caret-blink {
+      display: inline-block;
+      width: 2px;
+      height: 22px;
+      background: #ffffff;
+      margin-left: 2px;
+      animation: blinkCursor 0.9s steps(2, start) infinite;
+    }
+
+    @keyframes blinkCursor {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* Input real invisible encima para capturar teclado físico y virtual sin perder foco */
+    #searchInput {
+      position: absolute;
+      inset: 0;
+      width: calc(100% - 170px);
+      height: 100%;
+      opacity: 0;
       background: transparent;
       border: none;
       outline: none;
+      font-size: 1.18rem;
+      color: transparent;
+      caret-color: transparent;
+      cursor: text;
+      z-index: 3;
+    }
+
+    .btn-ghost {
+      position: relative;
+      z-index: 4;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      padding: 9px 12px;
+      border-radius: 11px;
+      cursor: pointer;
+      margin-right: 6px;
+    }
+
+    .btn-ghost:active {
+      transform: scale(0.96);
       color: var(--text);
-      font-size: 0.96rem;
-      user-select: text;
     }
 
-    #searchInput::placeholder {
-      color: #555560;
+    .btn-search {
+      position: relative;
+      z-index: 4;
+      background: #f4f4f6;
+      color: #09090b;
+      border: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 0 20px;
+      height: 48px;
+      border-radius: 13px;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.15s ease;
+      flex-shrink: 0;
     }
 
-    .quick-bar {
+    .btn-search:hover {
+      background: #ffffff;
+    }
+
+    .btn-search:active {
+      transform: scale(0.95);
+    }
+
+    .quick-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       gap: 8px;
     }
 
     .quick-phrase {
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid var(--border);
-      padding: 5px 11px;
+      padding: 6px 13px;
       border-radius: 999px;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -146,43 +283,28 @@
       border-color: var(--border-strong);
     }
 
-    .btn-ghost {
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 0.72rem;
-      padding: 6px 11px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-
-    .btn-ghost:active {
-      transform: scale(0.96);
-      color: var(--text);
-    }
-
     /* Letra catapultada desde el teclado hacia la barra */
     .catapult-letter {
       position: fixed;
       left: var(--start-x, 50vw);
-      top: var(--start-y, 82vh);
-      font-size: clamp(3.4rem, 9vw, 6.2rem);
+      top: var(--start-y, 85vh);
+      font-size: clamp(3.6rem, 9.5vw, 6.5rem);
       font-weight: 700;
       line-height: 1;
       color: #ffffff;
-      text-shadow: 0 0 28px rgba(255, 255, 255, 0.38);
+      text-shadow: 0 0 28px rgba(255, 255, 255, 0.42);
       pointer-events: none;
       z-index: 999;
-      transform: translate(-50%, -50%) scale(1.15) rotate(var(--start-rot, -10deg));
+      transform: translate(-50%, -50%) scale(1.18) rotate(var(--start-rot, -10deg));
       opacity: 1;
-      animation: catapultToBar 0.26s cubic-bezier(0.14, 0.92, 0.28, 1.02) forwards;
+      animation: catapultToBar 0.25s cubic-bezier(0.14, 0.92, 0.28, 1.02) forwards;
       will-change: transform, opacity;
     }
 
     @keyframes catapultToBar {
       0% {
         left: var(--start-x, 50vw);
-        top: var(--start-y, 82vh);
+        top: var(--start-y, 85vh);
         transform: translate(-50%, -50%) scale(1.22) rotate(var(--start-rot, -12deg));
         opacity: 0.95;
       }
@@ -190,62 +312,64 @@
         opacity: 1;
       }
       100% {
-        left: var(--end-x, 45vw);
-        top: var(--end-y, 120px);
+        left: var(--end-x, 50vw);
+        top: var(--end-y, 50vh);
         transform: translate(-50%, -50%) scale(0.28) rotate(0deg);
         opacity: 0;
       }
     }
 
     .results-bar {
-      margin-top: 12px;
-      display: flex;
+      margin-top: 14px;
+      display: none;
       justify-content: space-between;
-      font-size: 0.75rem;
+      font-size: 0.76rem;
       color: var(--text-muted);
       opacity: 0;
       transform: translateY(6px);
       transition: opacity 0.35s ease, transform 0.35s ease;
     }
 
-    .results-bar.visible {
+    .app.has-results .results-bar {
+      display: flex;
       opacity: 1;
       transform: translateY(0);
     }
 
+    /* Escenario de tarjetas: oculto hasta presionar Buscar */
     .stage {
       position: relative;
+      display: none;
       flex: 1;
       margin-top: 12px;
-      display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 14px;
       align-items: center;
     }
 
+    .app.has-results .stage {
+      display: grid;
+    }
+
     @media (max-width: 720px) {
+      .search-form {
+        height: 60px;
+        border-radius: 16px;
+        padding: 0 8px 0 14px;
+      }
+      .animated-chars, .placeholder-text {
+        font-size: 1rem;
+      }
+      .btn-search {
+        padding: 0 15px;
+        height: 42px;
+        font-size: 0.8rem;
+      }
       .stage {
         grid-template-columns: 1fr;
         grid-template-rows: repeat(3, 1fr);
         gap: 10px;
       }
-    }
-
-    .empty-hint {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #4a4a54;
-      font-size: 0.84rem;
-      letter-spacing: 0.04em;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-    }
-
-    .empty-hint.hidden {
-      opacity: 0;
     }
 
     .slot {
@@ -270,7 +394,7 @@
       touch-action: none;
       cursor: grab;
       opacity: 0;
-      transform: translateY(20px) scale(0.95);
+      transform: translateY(22px) scale(0.95);
       transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
                   transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform, opacity;
@@ -312,7 +436,6 @@
       max-height: 100%;
       object-fit: contain;
       pointer-events: none;
-      transition: opacity 0.18s ease;
     }
 
     .photo-dots {
@@ -387,7 +510,7 @@
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="app" id="appRoot">
     <header class="topbar">
       <div class="brand">
         <span class="brand-dot"></span>
@@ -398,20 +521,36 @@
       </div>
     </header>
 
-    <section class="search-wrap">
-      <div class="search-box" id="searchBox">
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-          <circle cx="11" cy="11" r="7"></circle>
-          <path d="M20 20L16.5 16.5" stroke-linecap="round"></path>
-        </svg>
-        <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Buscar..." />
-        <button class="btn-ghost" id="clearBtn" type="button">Limpiar</button>
-      </div>
+    <section class="center-stage">
+      <div class="search-center-box">
+        <form class="search-form" id="searchForm">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20L16.5 16.5" stroke-linecap="round"></path>
+          </svg>
 
-      <div class="quick-bar">
-        <button class="quick-phrase" id="quickPhraseBtn" type="button">
-          Auto-escribir: "equipos necesarios para volar"
-        </button>
+          <div class="animated-display" id="animatedDisplay">
+            <span class="placeholder-text" id="placeholderText">Buscar equipamiento...</span>
+            <div class="animated-chars" id="animatedChars" style="display:none;"></div>
+          </div>
+
+          <input
+            id="searchInput"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Buscar equipamiento"
+          />
+
+          <button class="btn-ghost" id="clearBtn" type="button">Limpiar</button>
+          <button class="btn-search" id="searchSubmitBtn" type="submit">Buscar</button>
+        </form>
+
+        <div class="quick-row">
+          <button class="quick-phrase" id="quickPhraseBtn" type="button">
+            Escribir: "equipos necesarios para volar"
+          </button>
+        </div>
       </div>
     </section>
 
@@ -420,9 +559,7 @@
       <span>Desliza para lanzar</span>
     </div>
 
-    <main class="stage" id="stage">
-      <div class="empty-hint" id="emptyHint">Escribe para buscar el equipo</div>
-    </main>
+    <main class="stage" id="stage"></main>
   </div>
 
   <script>
@@ -454,14 +591,16 @@
       }
     ];
 
+    const appRoot = document.getElementById('appRoot');
     const stage = document.getElementById('stage');
-    const searchBox = document.getElementById('searchBox');
+    const searchForm = document.getElementById('searchForm');
     const input = document.getElementById('searchInput');
+    const animatedDisplay = document.getElementById('animatedDisplay');
+    const placeholderText = document.getElementById('placeholderText');
+    const animatedChars = document.getElementById('animatedChars');
     const clearBtn = document.getElementById('clearBtn');
     const resetBtn = document.getElementById('resetBtn');
     const quickPhraseBtn = document.getElementById('quickPhraseBtn');
-    const resultsBar = document.getElementById('resultsBar');
-    const emptyHint = document.getElementById('emptyHint');
     document.getElementById('countLabel').textContent = `${PRODUCTOS.length} resultados`;
 
     function fallbackSvg(label) {
@@ -537,19 +676,45 @@
       cards.push(card);
     });
 
-    // Dispara una letra grande desde la zona del teclado hacia la barra de búsqueda
+    // Renderiza las letras animadas dentro de la barra de búsqueda
+    function renderAnimatedText(text) {
+      if (!text) {
+        placeholderText.style.display = 'inline';
+        animatedChars.style.display = 'none';
+        animatedChars.innerHTML = '';
+        return;
+      }
+
+      placeholderText.style.display = 'none';
+      animatedChars.style.display = 'flex';
+      animatedChars.innerHTML = '';
+
+      Array.from(text).forEach((ch, idx) => {
+        const span = document.createElement('span');
+        span.className = 'char-item';
+        span.style.setProperty('--i', idx);
+        span.textContent = ch === ' ' ? '\u00A0' : ch;
+        animatedChars.appendChild(span);
+      });
+
+      const caret = document.createElement('span');
+      caret.className = 'caret-blink';
+      animatedChars.appendChild(caret);
+    }
+
+    // Dispara letra grande desde abajo hacia la barra
     function catapultChar(char) {
       if (!char || char === ' ') return;
 
-      const boxRect = searchBox.getBoundingClientRect();
+      const formRect = searchForm.getBoundingClientRect();
       const progress = Math.min(input.value.length / 28, 1);
-      const endX = boxRect.left + 44 + progress * Math.max(boxRect.width - 140, 60);
-      const endY = boxRect.top + boxRect.height / 2;
+      const endX = formRect.left + 58 + progress * Math.max(formRect.width - 240, 60);
+      const endY = formRect.top + formRect.height / 2;
 
-      const spreadX = (Math.random() - 0.5) * 180;
+      const spreadX = (Math.random() - 0.5) * 190;
       const startX = window.innerWidth * 0.5 + spreadX;
-      const startY = window.innerHeight * 0.84;
-      const startRot = (Math.random() - 0.5) * 28;
+      const startY = window.innerHeight * 0.86;
+      const startRot = (Math.random() - 0.5) * 30;
 
       const el = document.createElement('span');
       el.className = 'catapult-letter';
@@ -563,39 +728,40 @@
       document.body.appendChild(el);
 
       setTimeout(() => {
-        searchBox.classList.add('impact');
-        setTimeout(() => searchBox.classList.remove('impact'), 90);
-      }, 180);
+        searchForm.classList.add('impact');
+        setTimeout(() => searchForm.classList.remove('impact'), 90);
+      }, 170);
 
       el.addEventListener('animationend', () => el.remove(), { once: true });
     }
 
-    let visible = false;
+    let resultsShown = false;
     let prevText = '';
     let autoTimer = null;
 
-    function showCards() {
-      if (visible) return;
-      visible = true;
-      emptyHint.classList.add('hidden');
-      resultsBar.classList.add('visible');
+    function triggerSearchResults() {
+      if (resultsShown) return;
+      resultsShown = true;
+      appRoot.classList.add('has-results');
 
-      cards.forEach((card, i) => {
-        card.classList.remove('launched', 'dragging');
-        card.style.transition = '';
-        card.style.transform = '';
-        card.style.opacity = '';
-        setTimeout(() => card.classList.add('shown'), i * 110);
+      requestAnimationFrame(() => {
+        cards.forEach((card, i) => {
+          card.classList.remove('launched', 'dragging');
+          card.style.transition = '';
+          card.style.transform = '';
+          card.style.opacity = '';
+          setTimeout(() => card.classList.add('shown'), 120 + i * 110);
+        });
       });
     }
 
     function resetScene() {
       clearInterval(autoTimer);
-      visible = false;
+      resultsShown = false;
       prevText = '';
       input.value = '';
-      emptyHint.classList.remove('hidden');
-      resultsBar.classList.remove('visible');
+      appRoot.classList.remove('has-results');
+      renderAnimatedText('');
 
       cards.forEach((card) => {
         card.classList.remove('shown', 'launched', 'dragging');
@@ -605,6 +771,9 @@
       });
     }
 
+    // Enfocar el input al tocar la barra
+    animatedDisplay.addEventListener('click', () => input.focus());
+
     input.addEventListener('input', (e) => {
       const currentText = e.target.value;
       if (currentText.length > prevText.length) {
@@ -612,12 +781,21 @@
         catapultChar(addedChar);
       }
       prevText = currentText;
-
-      const trimmed = currentText.trim();
-      if (trimmed.length >= 4) showCards();
-      else if (trimmed.length === 0) resetScene();
+      renderAnimatedText(currentText);
     });
 
+    // Solo aparece el resultado al presionar Buscar o Enter
+    searchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!input.value.trim()) {
+        input.value = 'equipos necesarios para volar';
+        prevText = input.value;
+        renderAnimatedText(input.value);
+      }
+      triggerSearchResults();
+    });
+
+    // Autocompleta la frase con animación de letras, sin mostrar tarjetas hasta darle Buscar
     quickPhraseBtn.addEventListener('click', () => {
       const phrase = 'equipos necesarios para volar';
       resetScene();
@@ -626,11 +804,11 @@
         const ch = phrase[i];
         input.value += ch;
         prevText = input.value;
+        renderAnimatedText(input.value);
         catapultChar(ch);
         i++;
-        if (input.value.trim().length >= 4) showCards();
         if (i >= phrase.length) clearInterval(autoTimer);
-      }, 55);
+      }, 48);
     });
 
     clearBtn.addEventListener('click', resetScene);
