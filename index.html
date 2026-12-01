@@ -41,6 +41,28 @@
       display: flex;
       flex-direction: column;
       padding: 16px 18px 22px;
+      transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform;
+    }
+
+    /* Zoom sutil en toda la escena al tocar una tecla */
+    .app.key-zoom {
+      transform: scale(1.025);
+    }
+
+    /* Viñeta/pulso de zoom al marcar tecla */
+    .key-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 500;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 50%, transparent 55%, rgba(255, 255, 255, 0.06) 100%);
+      transition: opacity 0.14s ease-out;
+    }
+
+    .key-flash.active {
+      opacity: 1;
     }
 
     .topbar {
@@ -78,7 +100,6 @@
       letter-spacing: 0.08em;
     }
 
-    /* Zona central: al inicio ocupa el centro con la barra grande; al buscar sube para dar espacio a las tarjetas */
     .center-stage {
       position: relative;
       flex: 1;
@@ -114,13 +135,20 @@
       padding: 0 10px 0 18px;
       height: 68px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform;
+    }
+
+    /* Zoom focalizado en la barra al tocar una tecla */
+    .search-form.key-zoom {
+      transform: scale(1.045);
+      border-color: rgba(255, 255, 255, 0.5);
+      box-shadow: 0 0 28px rgba(255, 255, 255, 0.11);
     }
 
     .search-form.impact {
-      border-color: rgba(255, 255, 255, 0.6);
-      box-shadow: 0 0 26px rgba(255, 255, 255, 0.12);
-      transform: scale(1.012);
+      border-color: rgba(255, 255, 255, 0.65);
+      box-shadow: 0 0 26px rgba(255, 255, 255, 0.14);
     }
 
     .search-icon {
@@ -131,7 +159,6 @@
       flex-shrink: 0;
     }
 
-    /* Capa de letras animadas dentro de la barra */
     .animated-display {
       position: relative;
       flex: 1;
@@ -200,7 +227,6 @@
       50% { opacity: 0; }
     }
 
-    /* Input real invisible encima para capturar teclado físico y virtual sin perder foco */
     #searchInput {
       position: absolute;
       inset: 0;
@@ -283,7 +309,6 @@
       border-color: var(--border-strong);
     }
 
-    /* Letra catapultada desde el teclado hacia la barra */
     .catapult-letter {
       position: fixed;
       left: var(--start-x, 50vw);
@@ -336,7 +361,6 @@
       transform: translateY(0);
     }
 
-    /* Escenario de tarjetas: oculto hasta presionar Buscar */
     .stage {
       position: relative;
       display: none;
@@ -510,6 +534,8 @@
   </style>
 </head>
 <body>
+  <div class="key-flash" id="keyFlash"></div>
+
   <div class="app" id="appRoot">
     <header class="topbar">
       <div class="brand">
@@ -592,6 +618,7 @@
     ];
 
     const appRoot = document.getElementById('appRoot');
+    const keyFlash = document.getElementById('keyFlash');
     const stage = document.getElementById('stage');
     const searchForm = document.getElementById('searchForm');
     const input = document.getElementById('searchInput');
@@ -602,6 +629,28 @@
     const resetBtn = document.getElementById('resetBtn');
     const quickPhraseBtn = document.getElementById('quickPhraseBtn');
     document.getElementById('countLabel').textContent = `${PRODUCTOS.length} resultados`;
+
+    let zoomTimeout = null;
+
+    // Golpe de zoom corto al tocar cada tecla
+    function triggerKeyZoom() {
+      clearTimeout(zoomTimeout);
+      appRoot.classList.remove('key-zoom');
+      searchForm.classList.remove('key-zoom');
+      keyFlash.classList.remove('active');
+
+      void appRoot.offsetWidth;
+
+      appRoot.classList.add('key-zoom');
+      searchForm.classList.add('key-zoom');
+      keyFlash.classList.add('active');
+
+      zoomTimeout = setTimeout(() => {
+        appRoot.classList.remove('key-zoom');
+        searchForm.classList.remove('key-zoom');
+        keyFlash.classList.remove('active');
+      }, 130);
+    }
 
     function fallbackSvg(label) {
       const encoded = encodeURIComponent(
@@ -676,7 +725,6 @@
       cards.push(card);
     });
 
-    // Renderiza las letras animadas dentro de la barra de búsqueda
     function renderAnimatedText(text) {
       if (!text) {
         placeholderText.style.display = 'inline';
@@ -702,7 +750,6 @@
       animatedChars.appendChild(caret);
     }
 
-    // Dispara letra grande desde abajo hacia la barra
     function catapultChar(char) {
       if (!char || char === ' ') return;
 
@@ -771,11 +818,18 @@
       });
     }
 
-    // Enfocar el input al tocar la barra
     animatedDisplay.addEventListener('click', () => input.focus());
+
+    // También dispara el zoom al presionar cualquier tecla física
+    input.addEventListener('keydown', (e) => {
+      if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Enter') {
+        triggerKeyZoom();
+      }
+    });
 
     input.addEventListener('input', (e) => {
       const currentText = e.target.value;
+      triggerKeyZoom();
       if (currentText.length > prevText.length) {
         const addedChar = currentText.slice(prevText.length).slice(-1);
         catapultChar(addedChar);
@@ -784,7 +838,6 @@
       renderAnimatedText(currentText);
     });
 
-    // Solo aparece el resultado al presionar Buscar o Enter
     searchForm.addEventListener('submit', (e) => {
       e.preventDefault();
       if (!input.value.trim()) {
@@ -795,7 +848,6 @@
       triggerSearchResults();
     });
 
-    // Autocompleta la frase con animación de letras, sin mostrar tarjetas hasta darle Buscar
     quickPhraseBtn.addEventListener('click', () => {
       const phrase = 'equipos necesarios para volar';
       resetScene();
@@ -805,6 +857,7 @@
         input.value += ch;
         prevText = input.value;
         renderAnimatedText(input.value);
+        triggerKeyZoom();
         catapultChar(ch);
         i++;
         if (i >= phrase.length) clearInterval(autoTimer);
@@ -814,7 +867,6 @@
     clearBtn.addEventListener('click', resetScene);
     resetBtn.addEventListener('click', resetScene);
 
-    // Física de arrastre y disparo hacia el ángulo exacto del dedo
     cards.forEach((card) => {
       let startX = 0, startY = 0, dx = 0, dy = 0;
       let lastX = 0, lastY = 0, lastT = 0, vx = 0, vy = 0;
