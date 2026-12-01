@@ -41,7 +41,7 @@
       display: flex;
       flex-direction: column;
       padding: 16px 18px 22px;
-      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
       will-change: transform;
     }
 
@@ -56,7 +56,7 @@
       z-index: 500;
       opacity: 0;
       background: radial-gradient(circle at 50% 50%, transparent 52%, rgba(255, 255, 255, 0.075) 100%);
-      transition: opacity 0.22s ease-out;
+      transition: opacity 0.16s ease-out;
     }
 
     .key-flash.active {
@@ -142,7 +142,7 @@
       padding: 0 10px 0 18px;
       height: 68px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-      transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
       will-change: transform;
     }
 
@@ -194,8 +194,8 @@
 
     .char-item {
       display: inline-block;
-      animation: charWave 2.2s ease-in-out infinite, charPop 0.45s cubic-bezier(0.2, 1.25, 0.4, 1) forwards;
-      animation-delay: calc(var(--i) * 0.06s), 0s;
+      animation: charWave 2.2s ease-in-out infinite, charPop 0.4s cubic-bezier(0.2, 1.25, 0.4, 1) forwards;
+      animation-delay: calc(var(--i) * 0.05s), 0s;
       will-change: transform;
     }
 
@@ -328,7 +328,7 @@
       z-index: 999;
       transform: translate(-50%, -50%) scale(1.2) rotate(var(--start-rot, -12deg));
       opacity: 1;
-      animation: catapultToBar 0.68s cubic-bezier(0.16, 0.88, 0.3, 1) forwards;
+      animation: catapultToBar 0.52s cubic-bezier(0.16, 0.88, 0.3, 1) forwards;
       will-change: transform, opacity;
     }
 
@@ -581,7 +581,7 @@
 
         <div class="quick-row">
           <button class="quick-phrase" id="quickPhraseBtn" type="button">
-            Auto-escribir: "equipos necesarios para volar"
+            Auto-escribir: "KIT FPV"
           </button>
         </div>
       </div>
@@ -638,7 +638,7 @@
     const quickPhraseBtn = document.getElementById('quickPhraseBtn');
     document.getElementById('countLabel').textContent = `${PRODUCTOS.length} resultados`;
 
-    // Síntesis de audio para tecleo y aterrizaje de letra
+    // Audio corto y seco: dura menos que el intervalo entre letras (85ms)
     let audioCtx = null;
     let soundEnabled = true;
 
@@ -653,36 +653,33 @@
       return audioCtx;
     }
 
-    function playKeySound(isSpace = false) {
+    function playLetterSound() {
       if (!soundEnabled) return;
       const ctx = getAudioCtx();
       if (!ctx) return;
 
       const now = ctx.currentTime;
+      const dur = 0.042; // 42ms: seco y limpio antes de la siguiente letra
 
-      // Golpe grave / cuerpo de tecla mecánica sobria
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      const baseFreq = isSpace ? 135 : 185 + (Math.random() - 0.5) * 32;
-
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(baseFreq, now);
-      osc.frequency.exponentialRampToValueAtTime(52, now + 0.055);
+      osc.frequency.setValueAtTime(195 + (Math.random() - 0.5) * 24, now);
+      osc.frequency.exponentialRampToValueAtTime(65, now + dur);
 
-      gain.gain.setValueAtTime(0.16, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
 
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.065);
+      osc.stop(now + dur + 0.005);
 
-      // Clic transitorio breve
-      const bufferSize = Math.floor(ctx.sampleRate * 0.018);
+      const bufferSize = Math.floor(ctx.sampleRate * 0.012);
       const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
       const data = noiseBuffer.getChannelData(0);
       for (let i = 0; i < bufferSize; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.3));
       }
 
       const noise = ctx.createBufferSource();
@@ -690,12 +687,12 @@
 
       const filter = ctx.createBiquadFilter();
       filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(isSpace ? 1100 : 2200 + Math.random() * 600, now);
-      filter.Q.setValueAtTime(1.8, now);
+      filter.frequency.setValueAtTime(2400, now);
+      filter.Q.setValueAtTime(2.0, now);
 
       const noiseGain = ctx.createGain();
       noiseGain.gain.setValueAtTime(0.14, now);
-      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
+      noiseGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.012);
 
       noise.connect(filter);
       filter.connect(noiseGain);
@@ -703,34 +700,12 @@
       noise.start(now);
     }
 
-    function playLandingImpact() {
-      if (!soundEnabled) return;
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(120, now);
-      osc.frequency.exponentialRampToValueAtTime(42, now + 0.08);
-
-      gain.gain.setValueAtTime(0.12, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.09);
-    }
-
     soundToggleBtn.addEventListener('click', () => {
       soundEnabled = !soundEnabled;
       soundToggleBtn.textContent = `SONIDO: ${soundEnabled ? 'ON' : 'OFF'}`;
       if (soundEnabled) {
         getAudioCtx();
-        playKeySound(false);
+        playLetterSound();
       }
     });
 
@@ -752,7 +727,7 @@
         appRoot.classList.remove('key-zoom');
         searchForm.classList.remove('key-zoom');
         keyFlash.classList.remove('active');
-      }, 210);
+      }, 140);
     }
 
     function fallbackSvg(label) {
@@ -857,7 +832,7 @@
       if (!char || char === ' ') return;
 
       const formRect = searchForm.getBoundingClientRect();
-      const progress = Math.min(input.value.length / 28, 1);
+      const progress = Math.min(input.value.length / 10, 1);
       const endX = formRect.left + 58 + progress * Math.max(formRect.width - 240, 60);
       const endY = formRect.top + formRect.height / 2;
 
@@ -879,9 +854,8 @@
 
       setTimeout(() => {
         searchForm.classList.add('impact');
-        playLandingImpact();
-        setTimeout(() => searchForm.classList.remove('impact'), 150);
-      }, 480);
+        setTimeout(() => searchForm.classList.remove('impact'), 110);
+      }, 360);
 
       el.addEventListener('animationend', () => el.remove(), { once: true });
     }
@@ -939,7 +913,9 @@
       triggerKeyZoom();
       if (currentText.length > prevText.length) {
         const addedChar = currentText.slice(prevText.length).slice(-1);
-        playKeySound(addedChar === ' ');
+        if (/[a-zA-Z0-9]/.test(addedChar)) {
+          playLetterSound();
+        }
         catapultChar(addedChar);
       }
       prevText = currentText;
@@ -949,18 +925,18 @@
     searchForm.addEventListener('submit', (e) => {
       e.preventDefault();
       getAudioCtx();
-      playKeySound(false);
       if (!input.value.trim()) {
-        input.value = 'equipos necesarios para volar';
+        input.value = 'KIT FPV';
         prevText = input.value;
         renderAnimatedText(input.value);
       }
       triggerSearchResults();
     });
 
+    // Auto-escribir "KIT FPV" rápido: 6 sonidos exactos (K, I, T, F, P, V)
     quickPhraseBtn.addEventListener('click', () => {
       getAudioCtx();
-      const phrase = 'equipos necesarios para volar';
+      const phrase = 'KIT FPV';
       resetScene();
       let i = 0;
       autoTimer = setInterval(() => {
@@ -969,11 +945,13 @@
         prevText = input.value;
         renderAnimatedText(input.value);
         triggerKeyZoom();
-        playKeySound(ch === ' ');
+        if (/[a-zA-Z0-9]/.test(ch)) {
+          playLetterSound();
+        }
         catapultChar(ch);
         i++;
         if (i >= phrase.length) clearInterval(autoTimer);
-      }, 115);
+      }, 85);
     });
 
     clearBtn.addEventListener('click', resetScene);
