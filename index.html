@@ -79,9 +79,13 @@
 
     .search-wrap {
       margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .search-box {
+      position: relative;
       display: flex;
       align-items: center;
       background: var(--surface);
@@ -92,9 +96,9 @@
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .search-box:focus-within {
-      border-color: rgba(255, 255, 255, 0.38);
-      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.04);
+    .search-box.impact {
+      border-color: rgba(255, 255, 255, 0.55);
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.09);
     }
 
     .search-icon {
@@ -119,6 +123,29 @@
       color: #555560;
     }
 
+    .quick-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .quick-phrase {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .quick-phrase:hover, .quick-phrase:active {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
     .btn-ghost {
       background: var(--surface-elevated);
       border: 1px solid var(--border);
@@ -129,8 +156,49 @@
       cursor: pointer;
     }
 
+    .btn-ghost:active {
+      transform: scale(0.96);
+      color: var(--text);
+    }
+
+    /* Letra catapultada desde el teclado hacia la barra */
+    .catapult-letter {
+      position: fixed;
+      left: var(--start-x, 50vw);
+      top: var(--start-y, 82vh);
+      font-size: clamp(3.4rem, 9vw, 6.2rem);
+      font-weight: 700;
+      line-height: 1;
+      color: #ffffff;
+      text-shadow: 0 0 28px rgba(255, 255, 255, 0.38);
+      pointer-events: none;
+      z-index: 999;
+      transform: translate(-50%, -50%) scale(1.15) rotate(var(--start-rot, -10deg));
+      opacity: 1;
+      animation: catapultToBar 0.26s cubic-bezier(0.14, 0.92, 0.28, 1.02) forwards;
+      will-change: transform, opacity;
+    }
+
+    @keyframes catapultToBar {
+      0% {
+        left: var(--start-x, 50vw);
+        top: var(--start-y, 82vh);
+        transform: translate(-50%, -50%) scale(1.22) rotate(var(--start-rot, -12deg));
+        opacity: 0.95;
+      }
+      65% {
+        opacity: 1;
+      }
+      100% {
+        left: var(--end-x, 45vw);
+        top: var(--end-y, 120px);
+        transform: translate(-50%, -50%) scale(0.28) rotate(0deg);
+        opacity: 0;
+      }
+    }
+
     .results-bar {
-      margin-top: 14px;
+      margin-top: 12px;
       display: flex;
       justify-content: space-between;
       font-size: 0.75rem;
@@ -247,7 +315,6 @@
       transition: opacity 0.18s ease;
     }
 
-    /* Indicadores de múltiples fotos por tarjeta */
     .photo-dots {
       position: absolute;
       bottom: 6px;
@@ -332,13 +399,19 @@
     </header>
 
     <section class="search-wrap">
-      <div class="search-box">
+      <div class="search-box" id="searchBox">
         <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <circle cx="11" cy="11" r="7"></circle>
           <path d="M20 20L16.5 16.5" stroke-linecap="round"></path>
         </svg>
         <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Buscar..." />
         <button class="btn-ghost" id="clearBtn" type="button">Limpiar</button>
+      </div>
+
+      <div class="quick-bar">
+        <button class="quick-phrase" id="quickPhraseBtn" type="button">
+          Auto-escribir: "equipos necesarios para volar"
+        </button>
       </div>
     </section>
 
@@ -353,7 +426,6 @@
   </div>
 
   <script>
-    // AQUÍ AGREGAS TODAS LAS FOTOS QUE QUIERAS POR CADA PRODUCTO
     const PRODUCTOS = [
       {
         titulo: "Pavo20 Pro II",
@@ -383,14 +455,15 @@
     ];
 
     const stage = document.getElementById('stage');
+    const searchBox = document.getElementById('searchBox');
     const input = document.getElementById('searchInput');
     const clearBtn = document.getElementById('clearBtn');
     const resetBtn = document.getElementById('resetBtn');
+    const quickPhraseBtn = document.getElementById('quickPhraseBtn');
     const resultsBar = document.getElementById('resultsBar');
     const emptyHint = document.getElementById('emptyHint');
     document.getElementById('countLabel').textContent = `${PRODUCTOS.length} resultados`;
 
-    // Genera un placeholder limpio si aún no has puesto los archivos en img/
     function fallbackSvg(label) {
       const encoded = encodeURIComponent(
         `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160">
@@ -422,7 +495,6 @@
       img.onerror = () => { img.src = fallbackSvg(`${prod.titulo} (${currentPhoto + 1})`); };
       photoBox.appendChild(img);
 
-      // Si el producto tiene más de 1 foto, añade los puntos para cambiar entre ellas
       if (prod.fotos.length > 1) {
         const dots = document.createElement('div');
         dots.className = 'photo-dots';
@@ -465,7 +537,42 @@
       cards.push(card);
     });
 
+    // Dispara una letra grande desde la zona del teclado hacia la barra de búsqueda
+    function catapultChar(char) {
+      if (!char || char === ' ') return;
+
+      const boxRect = searchBox.getBoundingClientRect();
+      const progress = Math.min(input.value.length / 28, 1);
+      const endX = boxRect.left + 44 + progress * Math.max(boxRect.width - 140, 60);
+      const endY = boxRect.top + boxRect.height / 2;
+
+      const spreadX = (Math.random() - 0.5) * 180;
+      const startX = window.innerWidth * 0.5 + spreadX;
+      const startY = window.innerHeight * 0.84;
+      const startRot = (Math.random() - 0.5) * 28;
+
+      const el = document.createElement('span');
+      el.className = 'catapult-letter';
+      el.textContent = char;
+      el.style.setProperty('--start-x', `${startX}px`);
+      el.style.setProperty('--start-y', `${startY}px`);
+      el.style.setProperty('--end-x', `${endX}px`);
+      el.style.setProperty('--end-y', `${endY}px`);
+      el.style.setProperty('--start-rot', `${startRot}deg`);
+
+      document.body.appendChild(el);
+
+      setTimeout(() => {
+        searchBox.classList.add('impact');
+        setTimeout(() => searchBox.classList.remove('impact'), 90);
+      }, 180);
+
+      el.addEventListener('animationend', () => el.remove(), { once: true });
+    }
+
     let visible = false;
+    let prevText = '';
+    let autoTimer = null;
 
     function showCards() {
       if (visible) return;
@@ -483,7 +590,9 @@
     }
 
     function resetScene() {
+      clearInterval(autoTimer);
       visible = false;
+      prevText = '';
       input.value = '';
       emptyHint.classList.remove('hidden');
       resultsBar.classList.remove('visible');
@@ -497,9 +606,31 @@
     }
 
     input.addEventListener('input', (e) => {
-      const text = e.target.value.trim();
-      if (text.length >= 4) showCards();
-      else if (text.length === 0) resetScene();
+      const currentText = e.target.value;
+      if (currentText.length > prevText.length) {
+        const addedChar = currentText.slice(prevText.length).slice(-1);
+        catapultChar(addedChar);
+      }
+      prevText = currentText;
+
+      const trimmed = currentText.trim();
+      if (trimmed.length >= 4) showCards();
+      else if (trimmed.length === 0) resetScene();
+    });
+
+    quickPhraseBtn.addEventListener('click', () => {
+      const phrase = 'equipos necesarios para volar';
+      resetScene();
+      let i = 0;
+      autoTimer = setInterval(() => {
+        const ch = phrase[i];
+        input.value += ch;
+        prevText = input.value;
+        catapultChar(ch);
+        i++;
+        if (input.value.trim().length >= 4) showCards();
+        if (i >= phrase.length) clearInterval(autoTimer);
+      }, 55);
     });
 
     clearBtn.addEventListener('click', resetScene);
