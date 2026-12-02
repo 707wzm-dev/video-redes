@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>B O B E D A · GEAR</title>
+  <title>B O B E D A</title>
   <style>
     :root {
       --bg: #08080a;
@@ -36,11 +36,11 @@
       position: relative;
       width: 100%;
       height: 100%;
-      max-width: 1040px;
+      max-width: 1080px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      padding: 16px 18px 22px;
+      padding: 18px 18px 22px;
       transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
       will-change: transform;
     }
@@ -63,48 +63,26 @@
       opacity: 1;
     }
 
-    .topbar {
+    /* Título grande y centrado en la parte superior */
+    .hero-header {
+      width: 100%;
+      padding: 10px 12px 18px;
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
+      justify-content: center;
+      text-align: center;
       flex-shrink: 0;
     }
 
-    .brand {
-      font-size: 0.92rem;
-      font-weight: 600;
-      letter-spacing: 0.24em;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #ffffff;
-      box-shadow: 0 0 10px rgba(255, 255, 255, 0.65);
-    }
-
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      letter-spacing: 0.08em;
-    }
-
-    .top-action {
-      cursor: pointer;
-      transition: color 0.15s ease;
-    }
-
-    .top-action:hover, .top-action:active {
+    .hero-title {
+      font-size: clamp(2.4rem, 8.5vw, 5.4rem);
+      font-weight: 800;
+      letter-spacing: 0.32em;
+      line-height: 1.05;
       color: var(--text);
+      text-shadow: 0 0 36px rgba(255, 255, 255, 0.16);
+      padding-left: 0.32em; /* Compensa el letter-spacing para centrar ópticamente */
     }
 
     .center-stage {
@@ -253,7 +231,6 @@
       z-index: 3;
     }
 
-    /* Botones debajo de la barra */
     .below-bar {
       display: flex;
       flex-direction: column;
@@ -366,6 +343,10 @@
     }
 
     @media (max-width: 720px) {
+      .hero-title {
+        letter-spacing: 0.2em;
+        padding-left: 0.2em;
+      }
       .search-form {
         height: 60px;
         border-radius: 16px;
@@ -527,15 +508,8 @@
   <div class="key-flash" id="keyFlash"></div>
 
   <div class="app" id="appRoot">
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-dot"></span>
-        <span>B Ξ N Λ V</span>
-      </div>
-      <div class="topbar-right">
-        <span class="top-action" id="soundToggleBtn">SONIDO: ON</span>
-        <span class="top-action" id="resetBtn">REINICIAR</span>
-      </div>
+    <header class="hero-header">
+      <h1 class="hero-title">B O B E D A</h1>
     </header>
 
     <section class="center-stage">
@@ -615,13 +589,10 @@
     const animatedDisplay = document.getElementById('animatedDisplay');
     const placeholderText = document.getElementById('placeholderText');
     const animatedChars = document.getElementById('animatedChars');
-    const resetBtn = document.getElementById('resetBtn');
-    const soundToggleBtn = document.getElementById('soundToggleBtn');
     const quickPhraseBtn = document.getElementById('quickPhraseBtn');
     document.getElementById('countLabel').textContent = `${PRODUCTOS.length} resultados`;
 
     let audioCtx = null;
-    let soundEnabled = true;
 
     function getAudioCtx() {
       if (!audioCtx) {
@@ -635,7 +606,6 @@
     }
 
     function playLetterSound() {
-      if (!soundEnabled) return;
       const ctx = getAudioCtx();
       if (!ctx) return;
 
@@ -680,15 +650,6 @@
       noiseGain.connect(ctx.destination);
       noise.start(now);
     }
-
-    soundToggleBtn.addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      soundToggleBtn.textContent = `SONIDO: ${soundEnabled ? 'ON' : 'OFF'}`;
-      if (soundEnabled) {
-        getAudioCtx();
-        playLetterSound();
-      }
-    });
 
     let zoomTimeout = null;
 
@@ -938,8 +899,6 @@
         if (i >= phrase.length) clearInterval(autoTimer);
       }, 85);
     });
-
-    resetBtn.addEventListener('click', resetScene);
 
     cards.forEach((card) => {
       let startX = 0, startY = 0, dx = 0, dy = 0;
