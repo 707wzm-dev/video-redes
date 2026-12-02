@@ -227,15 +227,72 @@
       padding: 4px 10px 8px;
     }
 
+    /* Título B O B E D A con efecto de luz dañada (prende, titila y se apaga) */
     .hero-title {
       font-size: clamp(2.4rem, 8.5vw, 5.4rem);
       font-weight: 800;
       letter-spacing: 0.32em;
       line-height: 1.05;
       color: var(--text);
-      text-shadow: 0 0 36px rgba(255, 255, 255, 0.16);
+      text-shadow: 0 0 36px rgba(255, 255, 255, 0.24);
       padding-left: 0.32em;
       transition: font-size 0.25s ease;
+      will-change: opacity, text-shadow;
+    }
+
+    .app.entered .hero-title {
+      animation: brokenLampFlicker 5.6s infinite;
+    }
+
+    @keyframes brokenLampFlicker {
+      0% {
+        opacity: 0.08;
+        text-shadow: none;
+      }
+      3% {
+        opacity: 1;
+        text-shadow: 0 0 38px rgba(255, 255, 255, 0.55), 0 0 12px rgba(255, 255, 255, 0.35);
+      }
+      5% {
+        opacity: 0.1;
+        text-shadow: none;
+      }
+      7% {
+        opacity: 0.92;
+        text-shadow: 0 0 30px rgba(255, 255, 255, 0.42);
+      }
+      8.5% {
+        opacity: 0.06;
+        text-shadow: none;
+      }
+      11% {
+        opacity: 1;
+        text-shadow: 0 0 42px rgba(255, 255, 255, 0.6);
+      }
+      /* Encendido estable un tramo */
+      12% { opacity: 0.96; text-shadow: 0 0 34px rgba(255, 255, 255, 0.35); }
+      28% { opacity: 1; text-shadow: 0 0 38px rgba(255, 255, 255, 0.4); }
+
+      /* Pequeño titileo intermedio */
+      30% { opacity: 0.22; text-shadow: none; }
+      31.5% { opacity: 0.95; text-shadow: 0 0 32px rgba(255, 255, 255, 0.38); }
+      33% { opacity: 0.12; text-shadow: none; }
+      35% { opacity: 1; text-shadow: 0 0 38px rgba(255, 255, 255, 0.45); }
+
+      /* Encendido antes de apagarse */
+      52% { opacity: 0.98; text-shadow: 0 0 34px rgba(255, 255, 255, 0.35); }
+      54% { opacity: 0.35; text-shadow: 0 0 10px rgba(255, 255, 255, 0.1); }
+      55.5% { opacity: 0.9; text-shadow: 0 0 28px rgba(255, 255, 255, 0.3); }
+
+      /* Se apaga por completo */
+      57% { opacity: 0.05; text-shadow: none; }
+      71% { opacity: 0.05; text-shadow: none; }
+
+      /* Reenciende con titileo */
+      72.5% { opacity: 0.78; text-shadow: 0 0 24px rgba(255, 255, 255, 0.28); }
+      74% { opacity: 0.09; text-shadow: none; }
+      76% { opacity: 1; text-shadow: 0 0 40px rgba(255, 255, 255, 0.5); }
+      100% { opacity: 0.08; text-shadow: none; }
     }
 
     .app.keyboard-open .hero-title {
