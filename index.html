@@ -34,6 +34,83 @@
       overflow: hidden;
     }
 
+    /* Animación de entrada: BIENVENIDOS A LA B O B E D A */
+    .intro-splash {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 45%, #15151d 0%, #060608 72%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      z-index: 2000;
+      opacity: 1;
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.65s ease;
+    }
+
+    .intro-splash.exit {
+      opacity: 0;
+      transform: scale(1.12);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-title {
+      font-size: clamp(2.2rem, 8vw, 5.4rem);
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      line-height: 1.15;
+      color: #ffffff;
+      text-shadow: 0 0 48px rgba(255, 255, 255, 0.28), 0 18px 50px rgba(0, 0, 0, 0.85);
+      opacity: 0;
+      transform: translateY(28px) scale(0.86);
+      animation: introTitleReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.12s forwards;
+      will-change: transform, opacity;
+    }
+
+    .intro-sub {
+      margin-top: 14px;
+      font-size: clamp(0.82rem, 2.2vw, 1.05rem);
+      letter-spacing: 0.38em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      opacity: 0;
+      transform: translateY(12px);
+      animation: introSubReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.42s forwards;
+    }
+
+    @keyframes introTitleReveal {
+      0% {
+        opacity: 0;
+        transform: translateY(32px) scale(0.82);
+        letter-spacing: 0.06em;
+      }
+      70% {
+        opacity: 1;
+        transform: translateY(-4px) scale(1.03);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        letter-spacing: 0.16em;
+      }
+    }
+
+    @keyframes introSubReveal {
+      0% {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
     .app {
       position: relative;
       width: 100%;
@@ -74,6 +151,14 @@
       justify-content: center;
       text-align: center;
       flex-shrink: 0;
+      opacity: 0;
+      transform: translateY(-14px);
+      transition: opacity 0.5s ease, transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .app.entered .hero-header {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     .hero-title {
@@ -111,6 +196,7 @@
       gap: 12px;
     }
 
+    /* La barra emerge desde el centro con escala y opacidad */
     .search-form {
       position: relative;
       display: flex;
@@ -121,11 +207,21 @@
       padding: 0 18px;
       height: 68px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
-      will-change: transform;
+      opacity: 0;
+      transform: scale(0.72) translateY(18px);
+      transition: opacity 0.48s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+                  border-color 0.16s ease,
+                  box-shadow 0.16s ease;
+      will-change: transform, opacity;
     }
 
-    .search-form.key-zoom {
+    .app.entered .search-form {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
+    .app.entered .search-form.key-zoom {
       transform: scale(1.05);
       border-color: rgba(255, 255, 255, 0.55);
       box-shadow: 0 0 32px rgba(255, 255, 255, 0.14);
@@ -157,9 +253,9 @@
     }
 
     .placeholder-text {
-      color: #555560;
+      color: #6f6f7b;
       font-size: 1.15rem;
-      letter-spacing: 0.01em;
+      letter-spacing: 0.04em;
       text-align: center;
     }
 
@@ -237,6 +333,14 @@
       flex-direction: column;
       align-items: center;
       gap: 10px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.45s ease 0.16s, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.16s;
+    }
+
+    .app.entered .below-bar {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     .btn-search {
@@ -259,6 +363,13 @@
 
     .btn-search:active {
       transform: scale(0.95);
+    }
+
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
     }
 
     .quick-phrase {
@@ -569,7 +680,6 @@
       text-transform: uppercase;
     }
 
-    /* Flyer animado entrando a la canasta */
     .basket-flyer {
       position: fixed;
       left: var(--from-x, 50vw);
@@ -620,7 +730,6 @@
       opacity: 0;
     }
 
-    /* Overlay central de Canasta y Cuenta Regresiva */
     .order-overlay {
       position: fixed;
       inset: 0;
@@ -755,7 +864,6 @@
       cursor: pointer;
     }
 
-    /* Lightbox */
     .lightbox {
       position: fixed;
       inset: 0;
@@ -861,6 +969,12 @@
   </style>
 </head>
 <body>
+  <!-- Animación inicial al entrar -->
+  <div class="intro-splash" id="introSplash">
+    <div class="intro-title">BIENVENIDOS A LA B O B E D A</div>
+    <div class="intro-sub">FPV Vault</div>
+  </div>
+
   <div class="key-flash" id="keyFlash"></div>
 
   <div class="app" id="appRoot">
@@ -877,7 +991,7 @@
           </svg>
 
           <div class="animated-display" id="animatedDisplay">
-            <span class="placeholder-text" id="placeholderText">Buscar equipamiento...</span>
+            <span class="placeholder-text" id="placeholderText">QUE DESEAS SOLICITAR</span>
             <div class="animated-chars" id="animatedChars" style="display:none;"></div>
           </div>
 
@@ -886,15 +1000,20 @@
             type="text"
             autocomplete="off"
             spellcheck="false"
-            aria-label="Buscar equipamiento"
+            aria-label="Que deseas solicitar"
           />
         </form>
 
         <div class="below-bar">
           <button class="btn-search" id="searchSubmitBtn" type="button">Buscar</button>
-          <button class="quick-phrase" id="quickPhraseBtn" type="button">
-            Auto-escribir: "KIT FPV"
-          </button>
+          <div class="quick-actions">
+            <button class="quick-phrase" id="quickPhraseBtn" type="button">
+              Auto-escribir: "KIT FPV"
+            </button>
+            <button class="quick-phrase" id="replayIntroBtn" type="button">
+              Repetir entrada
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -907,7 +1026,6 @@
     <main class="stage" id="stage"></main>
   </div>
 
-  <!-- Overlay central de Canasta + Cuenta Regresiva -->
   <div class="order-overlay" id="orderOverlay">
     <div class="basket-center-panel" id="basketPanel">
       <div class="basket-icon-box" id="basketIconBox">
@@ -929,7 +1047,6 @@
     </div>
   </div>
 
-  <!-- Lightbox con carrusel automático -->
   <div class="lightbox" id="lightbox">
     <div class="lightbox-card" id="lightboxCard">
       <div class="lightbox-header">
@@ -974,6 +1091,8 @@
       }
     ];
 
+    const introSplash = document.getElementById('introSplash');
+    const replayIntroBtn = document.getElementById('replayIntroBtn');
     const appRoot = document.getElementById('appRoot');
     const keyFlash = document.getElementById('keyFlash');
     const stage = document.getElementById('stage');
@@ -1096,6 +1215,40 @@
       });
     }
 
+    let introTimer = null;
+
+    function playIntroSequence() {
+      clearTimeout(introTimer);
+      appRoot.classList.remove('entered');
+      introSplash.classList.remove('exit');
+
+      const titleEl = introSplash.querySelector('.intro-title');
+      const subEl = introSplash.querySelector('.intro-sub');
+      titleEl.style.animation = 'none';
+      subEl.style.animation = 'none';
+      void introSplash.offsetWidth;
+      titleEl.style.animation = '';
+      subEl.style.animation = '';
+
+      introTimer = setTimeout(() => {
+        introSplash.classList.add('exit');
+        setTimeout(() => {
+          appRoot.classList.add('entered');
+        }, 180);
+      }, 1650);
+    }
+
+    introSplash.addEventListener('click', () => {
+      clearTimeout(introTimer);
+      introSplash.classList.add('exit');
+      appRoot.classList.add('entered');
+    });
+
+    replayIntroBtn.addEventListener('click', () => {
+      resetScene();
+      playIntroSequence();
+    });
+
     let zoomTimeout = null;
 
     function triggerKeyZoom() {
@@ -1128,7 +1281,6 @@
       return `data:image/svg+xml;utf8,${encoded}`;
     }
 
-    /* Carrusel automático en Lightbox */
     let activeLightboxProd = null;
     let activeLightboxIdx = 0;
     let carouselTimer = null;
@@ -1233,7 +1385,6 @@
     });
     lightboxClose.addEventListener('click', closeLightbox);
 
-    /* Selección de los 3 productos + Canasta + Cuenta Regresiva */
     const cards = [];
     let isProcessingOrder = false;
     let countdownInterval = null;
@@ -1591,6 +1742,8 @@
         if (i >= phrase.length) clearInterval(autoTimer);
       }, 85);
     });
+
+    playIntroSequence();
   </script>
 </body>
 </html>
