@@ -458,7 +458,7 @@
 
     .placeholder-text {
       color: #6f6f7b;
-      font-size: 1.15rem;
+      font-size: clamp(0.86rem, 2.5vw, 1.15rem);
       letter-spacing: 0.04em;
       text-align: center;
     }
@@ -468,17 +468,17 @@
       align-items: center;
       justify-content: center;
       flex-wrap: nowrap;
-      font-size: 1.24rem;
+      font-size: clamp(0.88rem, 2.5vw, 1.2rem);
       font-weight: 500;
       color: var(--text);
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
       white-space: pre;
     }
 
     .char-item {
       display: inline-block;
       animation: charWave 2.2s ease-in-out infinite, charPop 0.4s cubic-bezier(0.2, 1.25, 0.4, 1) forwards;
-      animation-delay: calc(var(--i) * 0.05s), 0s;
+      animation-delay: calc(var(--i) * 0.04s), 0s;
       will-change: transform;
     }
 
@@ -688,9 +688,6 @@
         height: 60px;
         border-radius: 16px;
         padding: 0 14px;
-      }
-      .animated-chars, .placeholder-text {
-        font-size: 1rem;
       }
       .btn-search {
         padding: 0 22px;
@@ -1224,7 +1221,7 @@
           <button class="btn-search" id="searchSubmitBtn" type="button">Buscar</button>
           <div class="quick-actions">
             <button class="quick-phrase" id="quickPhraseBtn" type="button">
-              Auto-escribir: "KIT FPV"
+              Auto-escribir: "EQUIPOS PARA REALIZAR VUELOS FPV"
             </button>
             <button class="quick-phrase" id="replayIntroBtn" type="button">
               Repetir entrada
@@ -1277,6 +1274,8 @@
   </div>
 
   <script>
+    const FIXED_QUERY_TEXT = 'EQUIPOS PARA REALIZAR VUELOS FPV';
+
     const PRODUCTOS = [
       {
         titulo: "Pavo20 Pro II",
@@ -1884,8 +1883,26 @@
     }
 
     let resultsShown = false;
-    let prevText = '';
+    let typedCount = 0;
     let autoTimer = null;
+
+    /* Avanza una letra de FIXED_QUERY_TEXT cada vez que el usuario presiona en el teclado de la tablet */
+    function stepFixedQueryFromUser() {
+      if (typedCount < FIXED_QUERY_TEXT.length) {
+        const ch = FIXED_QUERY_TEXT[typedCount];
+        typedCount += 1;
+        const currentSlice = FIXED_QUERY_TEXT.slice(0, typedCount);
+        input.value = currentSlice;
+        renderAnimatedText(currentSlice);
+        if (/[A-Z0-9]/i.test(ch)) {
+          playLetterSound();
+        }
+        catapultChar(ch);
+      } else {
+        input.value = FIXED_QUERY_TEXT;
+        renderAnimatedText(FIXED_QUERY_TEXT);
+      }
+    }
 
     function triggerSearchResults() {
       if (resultsShown) return;
@@ -1905,11 +1922,9 @@
     function submitSearch() {
       getAudioCtx();
       input.blur();
-      if (!input.value.trim()) {
-        input.value = 'KIT FPV';
-        prevText = input.value;
-        renderAnimatedText(input.value);
-      }
+      typedCount = FIXED_QUERY_TEXT.length;
+      input.value = FIXED_QUERY_TEXT;
+      renderAnimatedText(FIXED_QUERY_TEXT);
       triggerSearchResults();
     }
 
@@ -1919,7 +1934,7 @@
       isProcessingOrder = false;
       orderOverlay.classList.remove('open');
       resultsShown = false;
-      prevText = '';
+      typedCount = 0;
       input.value = '';
       appRoot.classList.remove('has-results');
       renderAnimatedText('');
@@ -1949,24 +1964,36 @@
     });
 
     input.addEventListener('keydown', (e) => {
-      if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Enter') {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        getAudioCtx();
+        triggerKeyZoom();
+        submitSearch();
+        return;
+      }
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        getAudioCtx();
+        triggerKeyZoom();
+        if (typedCount > 0) {
+          typedCount -= 1;
+          const currentSlice = FIXED_QUERY_TEXT.slice(0, typedCount);
+          input.value = currentSlice;
+          renderAnimatedText(currentSlice);
+        }
+        return;
+      }
+      if (e.key.length === 1) {
         getAudioCtx();
         triggerKeyZoom();
       }
     });
 
-    input.addEventListener('input', (e) => {
-      const currentText = e.target.value;
+    /* En teclados virtuales/soft keyboards de tablet, 'input' captura cualquier tecla o sugerencia */
+    input.addEventListener('input', () => {
+      getAudioCtx();
       triggerKeyZoom();
-      if (currentText.length > prevText.length) {
-        const addedChar = currentText.slice(prevText.length).slice(-1);
-        if (/[a-zA-Z0-9]/.test(addedChar)) {
-          playLetterSound();
-        }
-        catapultChar(addedChar);
-      }
-      prevText = currentText;
-      renderAnimatedText(currentText);
+      stepFixedQueryFromUser();
     });
 
     searchForm.addEventListener('submit', (e) => {
@@ -1978,22 +2005,22 @@
 
     quickPhraseBtn.addEventListener('click', () => {
       getAudioCtx();
-      const phrase = 'KIT FPV';
       resetScene();
       let i = 0;
       autoTimer = setInterval(() => {
-        const ch = phrase[i];
-        input.value += ch;
-        prevText = input.value;
-        renderAnimatedText(input.value);
+        const ch = FIXED_QUERY_TEXT[i];
+        typedCount = i + 1;
+        const currentSlice = FIXED_QUERY_TEXT.slice(0, typedCount);
+        input.value = currentSlice;
+        renderAnimatedText(currentSlice);
         triggerKeyZoom();
-        if (/[a-zA-Z0-9]/.test(ch)) {
+        if (/[A-Z0-9]/i.test(ch)) {
           playLetterSound();
         }
         catapultChar(ch);
         i++;
-        if (i >= phrase.length) clearInterval(autoTimer);
-      }, 85);
+        if (i >= FIXED_QUERY_TEXT.length) clearInterval(autoTimer);
+      }, 65);
     });
 
     playIntroSequence();
