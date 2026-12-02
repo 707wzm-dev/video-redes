@@ -36,7 +36,7 @@
       overflow: hidden;
     }
 
-    /* Animación de entrada tipo consola verde: BIENVENIDOS A LA B O B E D A */
+    /* Animación de entrada tipo consola verde */
     .intro-splash {
       position: fixed;
       inset: 0;
@@ -115,12 +115,13 @@
     .intro-sub {
       position: relative;
       margin-top: 14px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: clamp(0.8rem, 2.1vw, 1rem);
-      letter-spacing: 0.34em;
-      text-transform: uppercase;
+      font-size: clamp(1.35rem, 4.2vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: 0.28em;
       color: var(--green-bright);
-      text-shadow: 0 0 16px rgba(74, 222, 128, 0.75);
+      text-shadow:
+        0 0 18px rgba(74, 222, 128, 0.85),
+        0 0 42px rgba(34, 197, 94, 0.55);
       opacity: 0;
       transform: translateY(10px);
       animation: consoleBootSub 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.35s forwards;
@@ -1114,18 +1115,6 @@
       text-shadow: 0 0 24px rgba(255, 255, 255, 0.35);
     }
 
-    .order-replay-btn {
-      margin-top: 8px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--border-strong);
-      color: var(--text);
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 8px 18px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
     .lightbox {
       position: fixed;
       inset: 0;
@@ -1262,8 +1251,8 @@
 <body>
   <!-- Animación inicial tipo consola verde -->
   <div class="intro-splash" id="introSplash">
-    <div class="intro-title">BIENVENIDOS A LA B O B E D A</div>
-    <div class="intro-sub">SYS // FPV VAULT READY</div>
+    <div class="intro-title">BIENVENIDO</div>
+    <div class="intro-sub">B Ξ N Λ V</div>
   </div>
 
   <div class="key-flash" id="keyFlash"></div>
@@ -1332,7 +1321,6 @@
       <div class="completed-banner" id="completedBanner">
         <div class="completed-heading">Solicitud completada</div>
         <div class="completed-sub">Bienvenido al mundo FPV</div>
-        <button class="order-replay-btn" id="replayOrderBtn" type="button">Reiniciar toma</button>
       </div>
     </div>
   </div>
@@ -1406,7 +1394,6 @@
     const orderStatusTitle = document.getElementById('orderStatusTitle');
     const countdownNumber = document.getElementById('countdownNumber');
     const completedBanner = document.getElementById('completedBanner');
-    const replayOrderBtn = document.getElementById('replayOrderBtn');
 
     const lightbox = document.getElementById('lightbox');
     const lightboxTitle = document.getElementById('lightboxTitle');
@@ -1640,7 +1627,6 @@
       if (!ctx) return;
       const now = ctx.currentTime;
 
-      /* Golpe grave de impacto */
       const punchOsc = ctx.createOscillator();
       const punchGain = ctx.createGain();
       punchOsc.type = 'sine';
@@ -1654,7 +1640,6 @@
       punchOsc.start(now);
       punchOsc.stop(now + 0.2);
 
-      /* Tono agudo de conteo */
       const beepOsc = ctx.createOscillator();
       const beepGain = ctx.createGain();
       beepOsc.type = 'triangle';
@@ -1975,20 +1960,6 @@
         }, 1000);
       }, totalFlyDurationMs);
     }
-
-    function resetBasketSequence() {
-      clearTimeout(countdownStartTimer);
-      clearInterval(countdownInterval);
-      isProcessingOrder = false;
-      orderOverlay.classList.remove('open');
-      completedBanner.classList.remove('show');
-      countdownNumber.style.display = 'flex';
-      countdownNumber.textContent = '3';
-      cards.forEach((item) => item.setSelected(false));
-      updateSelectionUI();
-    }
-
-    replayOrderBtn.addEventListener('click', resetBasketSequence);
 
     PRODUCTOS.forEach((prod) => {
       const slot = document.createElement('div');
