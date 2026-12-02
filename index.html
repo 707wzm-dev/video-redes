@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content" />
   <title>B O B E D A</title>
   <style>
     :root {
@@ -29,6 +29,7 @@
     html, body {
       width: 100%;
       height: 100%;
+      height: 100dvh;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
@@ -175,6 +176,7 @@
       position: relative;
       width: 100%;
       height: 100%;
+      height: 100dvh;
       max-width: 1080px;
       margin: 0 auto;
       display: flex;
@@ -213,12 +215,16 @@
       flex-shrink: 0;
       opacity: 0;
       transform: translateY(-14px);
-      transition: opacity 0.5s ease, transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), padding 0.25s ease;
     }
 
     .app.entered .hero-header {
       opacity: 1;
       transform: translateY(0);
+    }
+
+    .app.keyboard-open .hero-header {
+      padding: 4px 10px 8px;
     }
 
     .hero-title {
@@ -229,6 +235,11 @@
       color: var(--text);
       text-shadow: 0 0 36px rgba(255, 255, 255, 0.16);
       padding-left: 0.32em;
+      transition: font-size 0.25s ease;
+    }
+
+    .app.keyboard-open .hero-title {
+      font-size: clamp(1.5rem, 5vw, 2.4rem);
     }
 
     .center-stage {
@@ -238,14 +249,15 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      transition: flex 0.45s cubic-bezier(0.22, 1, 0.36, 1), padding 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: flex 0.35s cubic-bezier(0.22, 1, 0.36, 1), padding 0.35s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 10;
     }
 
+    .app.keyboard-open .center-stage,
     .app.has-results .center-stage {
       flex: 0 0 auto;
       justify-content: flex-start;
-      padding-top: 12px;
+      padding-top: 10px;
     }
 
     .search-center-box {
@@ -254,6 +266,10 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+
+    .app.keyboard-open .search-center-box {
+      gap: 8px;
     }
 
     .search-form {
@@ -271,8 +287,14 @@
       transition: opacity 0.48s cubic-bezier(0.16, 1, 0.3, 1),
                   transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
                   border-color 0.16s ease,
-                  box-shadow 0.16s ease;
+                  box-shadow 0.16s ease,
+                  height 0.25s ease;
       will-change: transform, opacity;
+    }
+
+    .app.keyboard-open .search-form {
+      height: 54px;
+      border-radius: 14px;
     }
 
     .app.entered .search-form {
@@ -394,12 +416,16 @@
       gap: 10px;
       opacity: 0;
       transform: translateY(10px);
-      transition: opacity 0.45s ease 0.16s, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.16s;
+      transition: opacity 0.45s ease 0.16s, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.16s, gap 0.25s ease;
     }
 
     .app.entered .below-bar {
       opacity: 1;
       transform: translateY(0);
+    }
+
+    .app.keyboard-open .below-bar {
+      gap: 6px;
     }
 
     .btn-search {
@@ -413,7 +439,12 @@
       height: 46px;
       border-radius: 13px;
       cursor: pointer;
-      transition: transform 0.14s ease, background 0.15s ease;
+      transition: transform 0.14s ease, background 0.15s ease, height 0.25s ease;
+    }
+
+    .app.keyboard-open .btn-search {
+      height: 38px;
+      font-size: 0.82rem;
     }
 
     .btn-search:hover {
@@ -1179,6 +1210,32 @@
     const lightboxDots = document.getElementById('lightboxDots');
     const lightboxStage = document.querySelector('.lightbox-stage');
 
+    /* Ajuste automático cuando se abre el teclado virtual en tablet */
+    let initialViewportHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+
+    function syncViewportHeight() {
+      const vv = window.visualViewport;
+      const currentH = vv ? vv.height : window.innerHeight;
+      const offsetTop = vv ? vv.offsetTop : 0;
+
+      appRoot.style.height = `${currentH}px`;
+      appRoot.style.transform = offsetTop ? `translateY(${offsetTop}px)` : '';
+
+      const isKeyboardVisible = (initialViewportHeight - currentH) > 120 || document.activeElement === input;
+      appRoot.classList.toggle('keyboard-open', isKeyboardVisible);
+    }
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncViewportHeight);
+      window.visualViewport.addEventListener('scroll', syncViewportHeight);
+    }
+    window.addEventListener('resize', () => {
+      if (!appRoot.classList.contains('keyboard-open')) {
+        initialViewportHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      }
+      syncViewportHeight();
+    });
+
     let audioCtx = null;
 
     function getAudioCtx() {
@@ -1461,6 +1518,7 @@
     function launchBasketSequence() {
       isProcessingOrder = true;
       closeLightbox();
+      input.blur();
 
       orderStatusTitle.textContent = 'Su pedido está siendo procesado';
       countdownNumber.style.display = 'flex';
@@ -1720,6 +1778,7 @@
 
     function submitSearch() {
       getAudioCtx();
+      input.blur();
       if (!input.value.trim()) {
         input.value = 'KIT FPV';
         prevText = input.value;
@@ -1752,6 +1811,15 @@
     animatedDisplay.addEventListener('click', () => {
       getAudioCtx();
       input.focus();
+      setTimeout(syncViewportHeight, 120);
+    });
+
+    input.addEventListener('focus', () => {
+      setTimeout(syncViewportHeight, 120);
+    });
+
+    input.addEventListener('blur', () => {
+      setTimeout(syncViewportHeight, 120);
     });
 
     input.addEventListener('keydown', (e) => {
@@ -1803,6 +1871,7 @@
     });
 
     playIntroSequence();
+    syncViewportHeight();
   </script>
 </body>
 </html>
