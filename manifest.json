@@ -1,13 +1,12 @@
 {
   "name": "B O B E D A",
   "short_name": "B O B E D A",
-  "id": "./",
-  "start_url": "./index.html",
-  "scope": "./",
+  "description": "B O B E D A",
+  "start_url": "index.html",
   "display": "standalone",
-  "orientation": "any",
   "background_color": "#08080a",
   "theme_color": "#08080a",
+  "orientation": "any",
   "icons": [
     {
       "src": "img/icon-512.png",
