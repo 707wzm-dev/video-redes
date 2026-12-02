@@ -227,76 +227,141 @@
       padding: 4px 10px 8px;
     }
 
-    /* Título B O B E D A con efecto de luz dañada (prende, titila y se apaga) */
+    /* Título B O B E D A con letras independientes de luz dañada */
     .hero-title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(0.45rem, 2.2vw, 1.5rem);
       font-size: clamp(2.4rem, 8.5vw, 5.4rem);
       font-weight: 800;
-      letter-spacing: 0.32em;
       line-height: 1.05;
       color: var(--text);
-      text-shadow: 0 0 36px rgba(255, 255, 255, 0.24);
-      padding-left: 0.32em;
-      transition: font-size 0.25s ease;
-      will-change: opacity, text-shadow;
-    }
-
-    .app.entered .hero-title {
-      animation: brokenLampFlicker 5.6s infinite;
-    }
-
-    @keyframes brokenLampFlicker {
-      0% {
-        opacity: 0.08;
-        text-shadow: none;
-      }
-      3% {
-        opacity: 1;
-        text-shadow: 0 0 38px rgba(255, 255, 255, 0.55), 0 0 12px rgba(255, 255, 255, 0.35);
-      }
-      5% {
-        opacity: 0.1;
-        text-shadow: none;
-      }
-      7% {
-        opacity: 0.92;
-        text-shadow: 0 0 30px rgba(255, 255, 255, 0.42);
-      }
-      8.5% {
-        opacity: 0.06;
-        text-shadow: none;
-      }
-      11% {
-        opacity: 1;
-        text-shadow: 0 0 42px rgba(255, 255, 255, 0.6);
-      }
-      /* Encendido estable un tramo */
-      12% { opacity: 0.96; text-shadow: 0 0 34px rgba(255, 255, 255, 0.35); }
-      28% { opacity: 1; text-shadow: 0 0 38px rgba(255, 255, 255, 0.4); }
-
-      /* Pequeño titileo intermedio */
-      30% { opacity: 0.22; text-shadow: none; }
-      31.5% { opacity: 0.95; text-shadow: 0 0 32px rgba(255, 255, 255, 0.38); }
-      33% { opacity: 0.12; text-shadow: none; }
-      35% { opacity: 1; text-shadow: 0 0 38px rgba(255, 255, 255, 0.45); }
-
-      /* Encendido antes de apagarse */
-      52% { opacity: 0.98; text-shadow: 0 0 34px rgba(255, 255, 255, 0.35); }
-      54% { opacity: 0.35; text-shadow: 0 0 10px rgba(255, 255, 255, 0.1); }
-      55.5% { opacity: 0.9; text-shadow: 0 0 28px rgba(255, 255, 255, 0.3); }
-
-      /* Se apaga por completo */
-      57% { opacity: 0.05; text-shadow: none; }
-      71% { opacity: 0.05; text-shadow: none; }
-
-      /* Reenciende con titileo */
-      72.5% { opacity: 0.78; text-shadow: 0 0 24px rgba(255, 255, 255, 0.28); }
-      74% { opacity: 0.09; text-shadow: none; }
-      76% { opacity: 1; text-shadow: 0 0 40px rgba(255, 255, 255, 0.5); }
-      100% { opacity: 0.08; text-shadow: none; }
+      transition: font-size 0.25s ease, gap 0.25s ease;
     }
 
     .app.keyboard-open .hero-title {
       font-size: clamp(1.5rem, 5vw, 2.4rem);
+      gap: clamp(0.28rem, 1.4vw, 0.85rem);
+    }
+
+    .hero-letter {
+      display: inline-block;
+      opacity: 0.9;
+      text-shadow: 0 0 34px rgba(255, 255, 255, 0.22);
+      will-change: opacity, text-shadow;
+    }
+
+    .hero-letter.flicker-1 {
+      animation: letterBrokenA 4.3s infinite;
+      animation-delay: -0.4s;
+    }
+
+    .hero-letter.flicker-2 {
+      animation: letterBrokenB 5.7s infinite;
+      animation-delay: -1.9s;
+    }
+
+    .hero-letter.flicker-3 {
+      animation: letterBrokenC 3.8s infinite;
+      animation-delay: -0.9s;
+    }
+
+    .hero-letter.flicker-4 {
+      animation: letterBrokenD 6.4s infinite;
+      animation-delay: -2.7s;
+    }
+
+    .hero-letter.flicker-5 {
+      animation: letterBrokenE 4.9s infinite;
+      animation-delay: -1.2s;
+    }
+
+    .hero-letter.flicker-6 {
+      animation: letterBrokenF 5.2s infinite;
+      animation-delay: -3.1s;
+    }
+
+    @keyframes letterBrokenA {
+      0%, 6% { opacity: 0.06; text-shadow: none; }
+      7% { opacity: 1; text-shadow: 0 0 38px rgba(255, 255, 255, 0.6); }
+      8.5% { opacity: 0.08; text-shadow: none; }
+      10% { opacity: 0.95; text-shadow: 0 0 32px rgba(255, 255, 255, 0.42); }
+      44% { opacity: 1; text-shadow: 0 0 36px rgba(255, 255, 255, 0.35); }
+      45.5% { opacity: 0.05; text-shadow: none; }
+      58% { opacity: 0.05; text-shadow: none; }
+      60% { opacity: 0.88; text-shadow: 0 0 28px rgba(255, 255, 255, 0.35); }
+      61.5% { opacity: 0.14; text-shadow: none; }
+      63% { opacity: 1; text-shadow: 0 0 40px rgba(255, 255, 255, 0.52); }
+      100% { opacity: 0.96; text-shadow: 0 0 34px rgba(255, 255, 255, 0.32); }
+    }
+
+    @keyframes letterBrokenB {
+      0%, 14% { opacity: 0.98; text-shadow: 0 0 34px rgba(255, 255, 255, 0.32); }
+      15.5% { opacity: 0.05; text-shadow: none; }
+      26% { opacity: 0.05; text-shadow: none; }
+      27.5% { opacity: 0.9; text-shadow: 0 0 30px rgba(255, 255, 255, 0.38); }
+      29% { opacity: 0.1; text-shadow: none; }
+      31% { opacity: 1; text-shadow: 0 0 42px rgba(255, 255, 255, 0.55); }
+      72% { opacity: 0.95; text-shadow: 0 0 32px rgba(255, 255, 255, 0.3); }
+      73.5% { opacity: 0.12; text-shadow: none; }
+      75% { opacity: 1; text-shadow: 0 0 38px rgba(255, 255, 255, 0.48); }
+      100% { opacity: 0.98; text-shadow: 0 0 34px rgba(255, 255, 255, 0.32); }
+    }
+
+    @keyframes letterBrokenC {
+      0% { opacity: 0.05; text-shadow: none; }
+      4% { opacity: 0.05; text-shadow: none; }
+      5.5% { opacity: 0.94; text-shadow: 0 0 34px rgba(255, 255, 255, 0.45); }
+      7% { opacity: 0.09; text-shadow: none; }
+      9% { opacity: 1; text-shadow: 0 0 40px rgba(255, 255, 255, 0.55); }
+      38% { opacity: 1; text-shadow: 0 0 36px rgba(255, 255, 255, 0.35); }
+      40% { opacity: 0.18; text-shadow: none; }
+      41.5% { opacity: 0.92; text-shadow: 0 0 30px rgba(255, 255, 255, 0.38); }
+      43% { opacity: 0.05; text-shadow: none; }
+      52% { opacity: 0.05; text-shadow: none; }
+      54% { opacity: 1; text-shadow: 0 0 42px rgba(255, 255, 255, 0.55); }
+      100% { opacity: 0.96; text-shadow: 0 0 34px rgba(255, 255, 255, 0.32); }
+    }
+
+    @keyframes letterBrokenD {
+      0%, 21% { opacity: 0.96; text-shadow: 0 0 34px rgba(255, 255, 255, 0.32); }
+      22.5% { opacity: 0.08; text-shadow: none; }
+      24% { opacity: 0.86; text-shadow: 0 0 28px rgba(255, 255, 255, 0.35); }
+      25.5% { opacity: 0.05; text-shadow: none; }
+      37% { opacity: 0.05; text-shadow: none; }
+      39% { opacity: 1; text-shadow: 0 0 42px rgba(255, 255, 255, 0.58); }
+      81% { opacity: 0.98; text-shadow: 0 0 34px rgba(255, 255, 255, 0.32); }
+      82.5% { opacity: 0.14; text-shadow: none; }
+      84% { opacity: 1; text-shadow: 0 0 40px rgba(255, 255, 255, 0.5); }
+      100% { opacity: 0.96; text-shadow: 0 0 34px rgba(255, 255, 255, 0.32); }
+    }
+
+    @keyframes letterBrokenE {
+      0%, 8% { opacity: 0.06; text-shadow: none; }
+      10% { opacity: 0.95; text-shadow: 0 0 34px rgba(255, 255, 255, 0.45); }
+      11.5% { opacity: 0.12; text-shadow: none; }
+      13% { opacity: 1; text-shadow: 0 0 40px rgba(255, 255, 255, 0.55); }
+      61% { opacity: 0.98; text-shadow: 0 0 34px rgba(255, 255, 255, 0.32); }
+      63% { opacity: 0.05; text-shadow: none; }
+      76% { opacity: 0.05; text-shadow: none; }
+      78% { opacity: 0.9; text-shadow: 0 0 30px rgba(255, 255, 255, 0.38); }
+      79.5% { opacity: 0.1; text-shadow: none; }
+      81% { opacity: 1; text-shadow: 0 0 42px rgba(255, 255, 255, 0.55); }
+      100% { opacity: 0.96; text-shadow: 0 0 34px rgba(255, 255, 255, 0.32); }
+    }
+
+    @keyframes letterBrokenF {
+      0%, 31% { opacity: 0.98; text-shadow: 0 0 34px rgba(255, 255, 255, 0.32); }
+      32.5% { opacity: 0.05; text-shadow: none; }
+      46% { opacity: 0.05; text-shadow: none; }
+      47.5% { opacity: 0.85; text-shadow: 0 0 26px rgba(255, 255, 255, 0.35); }
+      49% { opacity: 0.08; text-shadow: none; }
+      51% { opacity: 1; text-shadow: 0 0 42px rgba(255, 255, 255, 0.58); }
+      88% { opacity: 0.96; text-shadow: 0 0 34px rgba(255, 255, 255, 0.32); }
+      89.5% { opacity: 0.16; text-shadow: none; }
+      91% { opacity: 1; text-shadow: 0 0 40px rgba(255, 255, 255, 0.5); }
+      100% { opacity: 0.98; text-shadow: 0 0 34px rgba(255, 255, 255, 0.32); }
     }
 
     .center-stage {
@@ -618,10 +683,6 @@
     }
 
     @media (max-width: 720px) {
-      .hero-title {
-        letter-spacing: 0.2em;
-        padding-left: 0.2em;
-      }
       .search-form {
         height: 60px;
         border-radius: 16px;
@@ -1126,7 +1187,14 @@
 
   <div class="app" id="appRoot">
     <header class="hero-header">
-      <h1 class="hero-title">B O B E D A</h1>
+      <h1 class="hero-title" aria-label="B O B E D A">
+        <span class="hero-letter flicker-1">B</span>
+        <span class="hero-letter flicker-2">O</span>
+        <span class="hero-letter flicker-3">B</span>
+        <span class="hero-letter flicker-4">E</span>
+        <span class="hero-letter flicker-5">D</span>
+        <span class="hero-letter flicker-6">A</span>
+      </h1>
     </header>
 
     <section class="center-stage">
@@ -1294,6 +1362,8 @@
     });
 
     let audioCtx = null;
+    let lastSparkTime = 0;
+    let lampSparkTimer = null;
 
     function getAudioCtx() {
       if (!audioCtx) {
@@ -1304,6 +1374,73 @@
         audioCtx.resume().catch(() => {});
       }
       return audioCtx;
+    }
+
+    /* Sonido eléctrico tipo chispa/zumbido de lámpara dañada */
+    function playElectricSpark() {
+      if (!audioCtx || audioCtx.state !== 'running') return;
+      const now = audioCtx.currentTime;
+      if ((now - lastSparkTime) < 0.14) return;
+      lastSparkTime = now;
+
+      const dur = 0.045 + Math.random() * 0.035;
+
+      // Zumbido eléctrico de baja/media frecuencia (tipo balasto/arco)
+      const buzz = audioCtx.createOscillator();
+      const buzzGain = audioCtx.createGain();
+      buzz.type = 'sawtooth';
+      const baseFreq = 115 + Math.random() * 65;
+      buzz.frequency.setValueAtTime(baseFreq, now);
+      buzz.frequency.linearRampToValueAtTime(baseFreq * 1.45, now + dur * 0.6);
+      buzz.frequency.exponentialRampToValueAtTime(55, now + dur);
+
+      buzzGain.gain.setValueAtTime(0.032, now);
+      buzzGain.gain.exponentialRampToValueAtTime(0.0004, now + dur);
+
+      const bandpass = audioCtx.createBiquadFilter();
+      bandpass.type = 'bandpass';
+      bandpass.frequency.setValueAtTime(1650 + Math.random() * 1400, now);
+      bandpass.Q.setValueAtTime(4.5, now);
+
+      buzz.connect(bandpass);
+      bandpass.connect(buzzGain);
+      buzzGain.connect(audioCtx.destination);
+      buzz.start(now);
+      buzz.stop(now + dur + 0.01);
+
+      // Micro chispa de ruido de alta frecuencia
+      const len = Math.floor(audioCtx.sampleRate * 0.018);
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+      }
+
+      const sparkNoise = audioCtx.createBufferSource();
+      sparkNoise.buffer = buf;
+
+      const hp = audioCtx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.setValueAtTime(3200, now);
+
+      const sparkGain = audioCtx.createGain();
+      sparkGain.gain.setValueAtTime(0.045, now);
+      sparkGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.018);
+
+      sparkNoise.connect(hp);
+      hp.connect(sparkGain);
+      sparkGain.connect(audioCtx.destination);
+      sparkNoise.start(now);
+    }
+
+    function startLampAudioLoop() {
+      clearInterval(lampSparkTimer);
+      lampSparkTimer = setInterval(() => {
+        if (!appRoot.classList.contains('entered') || isProcessingOrder) return;
+        if (Math.random() < 0.34) {
+          playElectricSpark();
+        }
+      }, 260);
     }
 
     function playLetterSound() {
@@ -1388,6 +1525,12 @@
       });
     }
 
+    // Desbloquea el audio en el primer toque o clic en cualquier parte de la página
+    document.addEventListener('pointerdown', () => {
+      getAudioCtx();
+      playElectricSpark();
+    }, { passive: true });
+
     let introTimer = null;
 
     function playIntroSequence() {
@@ -1407,17 +1550,21 @@
         introSplash.classList.add('exit');
         setTimeout(() => {
           appRoot.classList.add('entered');
+          startLampAudioLoop();
         }, 180);
       }, 1750);
     }
 
     introSplash.addEventListener('click', () => {
+      getAudioCtx();
       clearTimeout(introTimer);
       introSplash.classList.add('exit');
       appRoot.classList.add('entered');
+      startLampAudioLoop();
     });
 
     replayIntroBtn.addEventListener('click', () => {
+      getAudioCtx();
       resetScene();
       playIntroSequence();
     });
