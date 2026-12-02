@@ -63,7 +63,6 @@
       opacity: 1;
     }
 
-    /* Título grande y centrado en la parte superior */
     .hero-header {
       width: 100%;
       padding: 10px 12px 18px;
@@ -82,7 +81,7 @@
       line-height: 1.05;
       color: var(--text);
       text-shadow: 0 0 36px rgba(255, 255, 255, 0.16);
-      padding-left: 0.32em; /* Compensa el letter-spacing para centrar ópticamente */
+      padding-left: 0.32em;
     }
 
     .center-stage {
@@ -502,6 +501,107 @@
       border-radius: 6px;
       text-transform: uppercase;
     }
+
+    /* Visor modal de imagen al seleccionar un producto */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 7, 0.88);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 1200;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .lightbox.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .lightbox-card {
+      width: 100%;
+      max-width: 640px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85);
+      transform: scale(0.95);
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .lightbox.open .lightbox-card {
+      transform: scale(1);
+    }
+
+    .lightbox-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lightbox-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .lightbox-close {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.78rem;
+      padding: 6px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .lightbox-stage {
+      position: relative;
+      width: 100%;
+      height: min(56vh, 420px);
+      background: #ffffff;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow: hidden;
+    }
+
+    .lightbox-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .lightbox-dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .lightbox-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.24);
+      cursor: pointer;
+    }
+
+    .lightbox-dot.active {
+      background: #ffffff;
+      transform: scale(1.25);
+    }
   </style>
 </head>
 <body>
@@ -545,10 +645,24 @@
 
     <div class="results-bar" id="resultsBar">
       <span id="countLabel">3 resultados</span>
-      <span>Desliza para lanzar</span>
+      <span>Toca para ver · Desliza para lanzar</span>
     </div>
 
     <main class="stage" id="stage"></main>
+  </div>
+
+  <!-- Visor de imagen al seleccionar producto -->
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-card" id="lightboxCard">
+      <div class="lightbox-header">
+        <span class="lightbox-title" id="lightboxTitle">Producto</span>
+        <button class="lightbox-close" id="lightboxClose" type="button">Cerrar</button>
+      </div>
+      <div class="lightbox-stage">
+        <img id="lightboxImg" src="" alt="" />
+      </div>
+      <div class="lightbox-dots" id="lightboxDots"></div>
+    </div>
   </div>
 
   <script>
@@ -591,6 +705,12 @@
     const animatedChars = document.getElementById('animatedChars');
     const quickPhraseBtn = document.getElementById('quickPhraseBtn');
     document.getElementById('countLabel').textContent = `${PRODUCTOS.length} resultados`;
+
+    const lightbox = document.getElementById('lightbox');
+    const lightboxTitle = document.getElementById('lightboxTitle');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxClose = document.getElementById('lightboxClose');
+    const lightboxDots = document.getElementById('lightboxDots');
 
     let audioCtx = null;
 
@@ -683,6 +803,51 @@
       return `data:image/svg+xml;utf8,${encoded}`;
     }
 
+    function openLightbox(prod, initialIndex = 0) {
+      let activeIdx = initialIndex;
+      lightboxTitle.textContent = prod.titulo;
+
+      function setPhoto(idx) {
+        activeIdx = idx;
+        const src = prod.fotos[idx];
+        lightboxImg.alt = prod.titulo;
+        lightboxImg.src = src;
+        lightboxImg.onerror = () => {
+          lightboxImg.src = fallbackSvg(`${prod.titulo} (${idx + 1})`);
+        };
+        lightboxDots.querySelectorAll('.lightbox-dot').forEach((d, i) => {
+          d.classList.toggle('active', i === idx);
+        });
+      }
+
+      lightboxDots.innerHTML = '';
+      if (prod.fotos.length > 1) {
+        prod.fotos.forEach((_, idx) => {
+          const dot = document.createElement('span');
+          dot.className = 'lightbox-dot' + (idx === activeIdx ? ' active' : '');
+          dot.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setPhoto(idx);
+          });
+          lightboxDots.appendChild(dot);
+        });
+      }
+
+      setPhoto(activeIdx);
+      lightbox.classList.add('open');
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+    }
+
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox || e.target.closest('.lightbox-stage')) {
+        closeLightbox();
+      }
+    });
+    lightboxClose.addEventListener('click', closeLightbox);
+
     const cards = [];
 
     PRODUCTOS.forEach((prod) => {
@@ -742,7 +907,7 @@
       card.appendChild(body);
       slot.appendChild(card);
       stage.appendChild(slot);
-      cards.push(card);
+      cards.push({ card, prod, getCurrentPhoto: () => currentPhoto });
     });
 
     function renderAnimatedText(text) {
@@ -811,7 +976,7 @@
       appRoot.classList.add('has-results');
 
       requestAnimationFrame(() => {
-        cards.forEach((card, i) => {
+        cards.forEach(({ card }, i) => {
           card.classList.remove('launched', 'dragging');
           card.style.transition = '';
           card.style.transform = '';
@@ -839,7 +1004,7 @@
       appRoot.classList.remove('has-results');
       renderAnimatedText('');
 
-      cards.forEach((card) => {
+      cards.forEach(({ card }) => {
         card.classList.remove('shown', 'launched', 'dragging');
         card.style.transition = '';
         card.style.transform = '';
@@ -900,14 +1065,16 @@
       }, 85);
     });
 
-    cards.forEach((card) => {
+    cards.forEach(({ card, prod, getCurrentPhoto }) => {
       let startX = 0, startY = 0, dx = 0, dy = 0;
       let lastX = 0, lastY = 0, lastT = 0, vx = 0, vy = 0;
       let dragging = false;
+      let moved = false;
 
       card.addEventListener('pointerdown', (e) => {
         if (!card.classList.contains('shown') || card.classList.contains('launched')) return;
         dragging = true;
+        moved = false;
         card.setPointerCapture(e.pointerId);
         card.classList.add('dragging');
         startX = lastX = e.clientX;
@@ -922,6 +1089,7 @@
         const dt = Math.max(now - lastT, 8);
         dx = e.clientX - startX;
         dy = e.clientY - startY;
+        if (Math.hypot(dx, dy) > 12) moved = true;
         vx = (e.clientX - lastX) / dt;
         vy = (e.clientY - lastY) / dt;
         lastX = e.clientX;
@@ -956,6 +1124,9 @@
         } else {
           card.style.transition = 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
           card.style.transform = 'translate3d(0, 0, 0) rotate(0deg) scale(1)';
+          if (!moved) {
+            openLightbox(prod, getCurrentPhoto());
+          }
         }
       }
 
