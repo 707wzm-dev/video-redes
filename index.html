@@ -1131,16 +1131,19 @@
     cards.forEach(({ card, prod, getCurrentPhoto }) => {
       let startX = 0, startY = 0, dx = 0, dy = 0;
       let lastX = 0, lastY = 0, lastT = 0, vx = 0, vy = 0;
-      let dragging = false;
+      let pointerDownActive = false;
+      let captured = false;
+      let isDragging = false;
       let moved = false;
-      let suppressNextClick = false;
+      let openedOnTouch = false;
 
       card.addEventListener('pointerdown', (e) => {
         if (!card.classList.contains('shown') || card.classList.contains('launched')) return;
-        dragging = true;
+        pointerDownActive = true;
+        captured = false;
+        isDragging = false;
         moved = false;
-        card.setPointerCapture(e.pointerId);
-        card.classList.add('dragging');
+        openedOnTouch = false;
         startX = lastX = e.clientX;
         startY = lastY = e.clientY;
         lastT = performance.now();
@@ -1148,33 +1151,47 @@
       });
 
       card.addEventListener('pointermove', (e) => {
-        if (!dragging) return;
+        if (!pointerDownActive) return;
         const now = performance.now();
         const dt = Math.max(now - lastT, 8);
         dx = e.clientX - startX;
         dy = e.clientY - startY;
-        if (Math.hypot(dx, dy) > 20) moved = true;
-        vx = (e.clientX - lastX) / dt;
-        vy = (e.clientY - lastY) / dt;
-        lastX = e.clientX;
-        lastY = e.clientY;
-        lastT = now;
-        card.style.transform = `translate3d(${dx}px, ${dy}px, 0) rotate(${dx * 0.045}deg) scale(1.03)`;
+
+        if (!isDragging && Math.hypot(dx, dy) > 14) {
+          isDragging = true;
+          moved = true;
+          card.classList.add('dragging');
+          if (card.setPointerCapture) {
+            card.setPointerCapture(e.pointerId);
+            captured = true;
+          }
+        }
+
+        if (isDragging) {
+          vx = (e.clientX - lastX) / dt;
+          vy = (e.clientY - lastY) / dt;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          lastT = now;
+          card.style.transform = `translate3d(${dx}px, ${dy}px, 0) rotate(${dx * 0.045}deg) scale(1.03)`;
+        }
       });
 
       function onRelease(e) {
-        if (!dragging) return;
-        dragging = false;
-        card.classList.remove('dragging');
-        if (card.hasPointerCapture && card.hasPointerCapture(e.pointerId)) {
+        if (!pointerDownActive) return;
+        pointerDownActive = false;
+
+        if (captured && card.hasPointerCapture && card.hasPointerCapture(e.pointerId)) {
           card.releasePointerCapture(e.pointerId);
         }
+        captured = false;
 
         const dist = Math.hypot(dx, dy);
         const speed = Math.hypot(vx, vy);
 
-        if (dist > 65 || speed > 0.4) {
-          suppressNextClick = true;
+        if (isDragging && (dist > 60 || speed > 0.35)) {
+          isDragging = false;
+          card.classList.remove('dragging');
           card.classList.add('launched');
           let ux = vx !== 0 || vy !== 0 ? vx : dx;
           let uy = vx !== 0 || vy !== 0 ? vy : dy;
@@ -1186,13 +1203,18 @@
           card.style.transition = 'transform 0.48s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.42s ease-out';
           card.style.transform = `translate3d(${dx + ux * span}px, ${dy + uy * span}px, 0) rotate(${ux * 28}deg) scale(0.92)`;
           card.style.opacity = '0';
-        } else {
-          card.style.transition = 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
-          card.style.transform = 'translate3d(0, 0, 0) rotate(0deg) scale(1)';
-          if (!moved) {
-            suppressNextClick = true;
-            openLightbox(prod, getCurrentPhoto());
-          }
+          return;
+        }
+
+        isDragging = false;
+        card.classList.remove('dragging');
+        card.style.transition = 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)';
+        card.style.transform = 'translate3d(0, 0, 0) rotate(0deg) scale(1)';
+
+        if (!moved && dist <= 28) {
+          openedOnTouch = true;
+          openLightbox(prod, getCurrentPhoto());
+          setTimeout(() => { openedOnTouch = false; }, 350);
         }
       }
 
@@ -1200,8 +1222,8 @@
       card.addEventListener('pointercancel', onRelease);
 
       card.addEventListener('click', () => {
-        if (suppressNextClick) {
-          suppressNextClick = false;
+        if (openedOnTouch || moved) {
+          moved = false;
           return;
         }
         if (!card.classList.contains('shown') || card.classList.contains('launched')) return;
