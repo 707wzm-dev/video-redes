@@ -552,6 +552,7 @@
     }
 
     .btn-search {
+      position: relative;
       background: #f4f4f6;
       color: #09090b;
       border: none;
@@ -562,7 +563,8 @@
       height: 46px;
       border-radius: 13px;
       cursor: pointer;
-      transition: transform 0.14s ease, background 0.15s ease, height 0.25s ease;
+      transition: transform 0.14s ease, background 0.15s ease, height 0.25s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      will-change: transform, box-shadow, filter;
     }
 
     .app.keyboard-open .btn-search {
@@ -576,6 +578,34 @@
 
     .btn-search:active {
       transform: scale(0.95);
+    }
+
+    .btn-search.click-flash {
+      animation: searchBtnLightBurst 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes searchBtnLightBurst {
+      0% {
+        transform: scale(0.94);
+        background: #ffffff;
+        filter: brightness(1.9);
+        box-shadow:
+          0 0 24px rgba(255, 255, 255, 0.95),
+          0 0 54px rgba(74, 222, 128, 0.72),
+          0 0 88px rgba(34, 197, 94, 0.45);
+      }
+      45% {
+        transform: scale(1.07);
+        filter: brightness(1.45);
+        box-shadow:
+          0 0 32px rgba(255, 255, 255, 0.85),
+          0 0 68px rgba(74, 222, 128, 0.65);
+      }
+      100% {
+        transform: scale(1);
+        filter: brightness(1);
+        box-shadow: none;
+      }
     }
 
     .catapult-letter {
@@ -1153,9 +1183,15 @@
       border: 1px solid var(--border);
       color: var(--text);
       font-size: 0.78rem;
+      font-weight: 600;
       padding: 6px 12px;
       border-radius: 9px;
       cursor: pointer;
+      transition: transform 0.14s ease, background 0.15s ease;
+    }
+
+    .lightbox-close:active {
+      transform: scale(0.92);
     }
 
     .lightbox-stage {
@@ -1282,7 +1318,7 @@
     <div class="lightbox-card" id="lightboxCard">
       <div class="lightbox-header">
         <span class="lightbox-title" id="lightboxTitle">Producto</span>
-        <button class="lightbox-close" id="lightboxClose" type="button">Cerrar</button>
+        <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Cerrar imagen">Cerrar ✕</button>
       </div>
       <div class="lightbox-stage">
         <img id="lightboxImg" src="" alt="" />
@@ -1453,6 +1489,107 @@
       noise.start(now);
     }
 
+    function playSearchButtonSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      const osc1 = ctx.createOscillator();
+      const gain1 = ctx.createGain();
+      osc1.type = 'triangle';
+      osc1.frequency.setValueAtTime(420, now);
+      osc1.frequency.exponentialRampToValueAtTime(760, now + 0.11);
+      gain1.gain.setValueAtTime(0.5, now);
+      gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      osc1.connect(gain1);
+      gain1.connect(ctx._out);
+      osc1.start(now);
+      osc1.stop(now + 0.13);
+
+      const osc2 = ctx.createOscillator();
+      const gain2 = ctx.createGain();
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(160, now);
+      osc2.frequency.exponentialRampToValueAtTime(52, now + 0.14);
+      gain2.gain.setValueAtTime(0.55, now);
+      gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc2.connect(gain2);
+      gain2.connect(ctx._out);
+      osc2.start(now);
+      osc2.stop(now + 0.16);
+    }
+
+    function playLightboxOpenSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.exponentialRampToValueAtTime(680, now + 0.12);
+      gain.gain.setValueAtTime(0.45, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      osc.connect(gain);
+      gain.connect(ctx._out);
+      osc.start(now);
+      osc.stop(now + 0.14);
+    }
+
+    function playSlideSound(direction = 1) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      const bufferSize = Math.floor(ctx.sampleRate * 0.085);
+      const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        const env = Math.sin((i / bufferSize) * Math.PI);
+        data[i] = (Math.random() * 2 - 1) * env;
+      }
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = noiseBuffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.Q.setValueAtTime(2.6, now);
+      if (direction >= 0) {
+        filter.frequency.setValueAtTime(750, now);
+        filter.frequency.exponentialRampToValueAtTime(2200, now + 0.08);
+      } else {
+        filter.frequency.setValueAtTime(2200, now);
+        filter.frequency.exponentialRampToValueAtTime(750, now + 0.08);
+      }
+
+      const noiseGain = ctx.createGain();
+      noiseGain.gain.setValueAtTime(0.55, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+
+      noise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(ctx._out);
+      noise.start(now);
+    }
+
+    function playLightboxCloseSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(560, now);
+      osc.frequency.exponentialRampToValueAtTime(240, now + 0.11);
+      gain.gain.setValueAtTime(0.45, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      osc.connect(gain);
+      gain.connect(ctx._out);
+      osc.start(now);
+      osc.stop(now + 0.13);
+    }
+
     function playSelectTone(isSelected) {
       const ctx = getAudioCtx();
       if (!ctx) return;
@@ -1520,6 +1657,15 @@
         osc.start(now);
         osc.stop(now + 0.21);
       });
+    }
+
+    function triggerSearchButtonLight() {
+      searchSubmitBtn.classList.remove('click-flash');
+      void searchSubmitBtn.offsetWidth;
+      searchSubmitBtn.classList.add('click-flash');
+      setTimeout(() => {
+        searchSubmitBtn.classList.remove('click-flash');
+      }, 450);
     }
 
     let introTimer = null;
@@ -1599,14 +1745,21 @@
       stopCarousel();
       if (!activeLightboxProd || activeLightboxProd.fotos.length <= 1) return;
       carouselTimer = setInterval(() => {
-        renderLightboxPhoto(activeLightboxIdx + 1);
+        renderLightboxPhoto(activeLightboxIdx + 1, 1, false);
       }, CAROUSEL_INTERVAL_MS);
     }
 
-    function renderLightboxPhoto(idx) {
+    function renderLightboxPhoto(idx, slideDir = 0, playSound = false) {
       if (!activeLightboxProd) return;
       const total = activeLightboxProd.fotos.length;
-      activeLightboxIdx = ((idx % total) + total) % total;
+      const nextIdx = ((idx % total) + total) % total;
+      const changed = nextIdx !== activeLightboxIdx;
+      activeLightboxIdx = nextIdx;
+
+      if (changed && playSound) {
+        playSlideSound(slideDir);
+      }
+
       const src = activeLightboxProd.fotos[activeLightboxIdx];
       lightboxImg.alt = activeLightboxProd.titulo;
       lightboxImg.src = src;
@@ -1619,6 +1772,8 @@
     }
 
     function openLightbox(prod, initialIndex = 0) {
+      getAudioCtx();
+      playLightboxOpenSound();
       activeLightboxProd = prod;
       lightboxTitle.textContent = prod.titulo;
       lightboxDots.innerHTML = '';
@@ -1629,20 +1784,24 @@
           dot.className = 'lightbox-dot' + (idx === initialIndex ? ' active' : '');
           dot.addEventListener('click', (e) => {
             e.stopPropagation();
-            renderLightboxPhoto(idx);
+            const dir = idx >= activeLightboxIdx ? 1 : -1;
+            renderLightboxPhoto(idx, dir, true);
             startCarousel();
           });
           lightboxDots.appendChild(dot);
         });
       }
 
-      renderLightboxPhoto(initialIndex);
+      renderLightboxPhoto(initialIndex, 0, false);
       lightbox.classList.add('open');
       startCarousel();
     }
 
-    function closeLightbox() {
+    function closeLightbox(withSound = true) {
       stopCarousel();
+      if (withSound && lightbox.classList.contains('open')) {
+        playLightboxCloseSound();
+      }
       lightbox.classList.remove('open');
       activeLightboxProd = null;
     }
@@ -1661,9 +1820,9 @@
       if (Math.abs(diffX) > 35 && activeLightboxProd && activeLightboxProd.fotos.length > 1) {
         lbSwiped = true;
         if (diffX < 0) {
-          renderLightboxPhoto(activeLightboxIdx + 1);
+          renderLightboxPhoto(activeLightboxIdx + 1, 1, true);
         } else {
-          renderLightboxPhoto(activeLightboxIdx - 1);
+          renderLightboxPhoto(activeLightboxIdx - 1, -1, true);
         }
       }
       if (lightbox.classList.contains('open')) {
@@ -1677,15 +1836,15 @@
         lbSwiped = false;
         return;
       }
-      closeLightbox();
+      closeLightbox(true);
     });
 
     lightbox.addEventListener('click', (e) => {
       if (e.target === lightbox) {
-        closeLightbox();
+        closeLightbox(true);
       }
     });
-    lightboxClose.addEventListener('click', closeLightbox);
+    lightboxClose.addEventListener('click', () => closeLightbox(true));
 
     const cards = [];
     let isProcessingOrder = false;
@@ -1717,7 +1876,7 @@
 
     function launchBasketSequence() {
       isProcessingOrder = true;
-      closeLightbox();
+      closeLightbox(false);
       input.blur();
       clearTimeout(countdownStartTimer);
       clearInterval(countdownInterval);
@@ -1768,7 +1927,6 @@
         });
       });
 
-      /* El conteo regresivo inicia una vez terminada la animación de entrada a la canasta para que el "3" se vea claro */
       const totalFlyDurationMs = 680 + (PRODUCTOS.length - 1) * 130 + 180;
 
       countdownStartTimer = setTimeout(() => {
@@ -1855,9 +2013,15 @@
           dot.className = 'photo-dot' + (idx === 0 ? ' active' : '');
           dot.addEventListener('click', (e) => {
             e.stopPropagation();
+            const dir = idx >= currentPhoto ? 1 : -1;
+            const changed = idx !== currentPhoto;
             currentPhoto = idx;
             img.src = prod.fotos[idx];
             dots.querySelectorAll('.photo-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+            if (changed) {
+              getAudioCtx();
+              playSlideSound(dir);
+            }
           });
           dots.appendChild(dot);
         });
@@ -1961,7 +2125,6 @@
     let resultsShown = false;
     let typedCount = 0;
 
-    /* Avanza una letra de FIXED_QUERY_TEXT cada vez que el usuario presiona en el teclado de la tablet */
     function stepFixedQueryFromUser() {
       if (typedCount < FIXED_QUERY_TEXT.length) {
         const ch = FIXED_QUERY_TEXT[typedCount];
@@ -1996,6 +2159,8 @@
 
     function submitSearch() {
       getAudioCtx();
+      playSearchButtonSound();
+      triggerSearchButtonLight();
       input.blur();
       typedCount = FIXED_QUERY_TEXT.length;
       input.value = FIXED_QUERY_TEXT;
@@ -2043,7 +2208,6 @@
       }
     });
 
-    /* En teclados virtuales/soft keyboards de tablet, 'input' captura cualquier tecla o sugerencia */
     input.addEventListener('input', () => {
       getAudioCtx();
       triggerKeyZoom();
