@@ -578,29 +578,6 @@
       transform: scale(0.95);
     }
 
-    .quick-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .quick-phrase {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border);
-      padding: 6px 13px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .quick-phrase:hover, .quick-phrase:active {
-      color: var(--text);
-      border-color: var(--border-strong);
-    }
-
     .catapult-letter {
       position: fixed;
       left: var(--start-x, 50vw);
@@ -1219,14 +1196,6 @@
 
         <div class="below-bar">
           <button class="btn-search" id="searchSubmitBtn" type="button">Buscar</button>
-          <div class="quick-actions">
-            <button class="quick-phrase" id="quickPhraseBtn" type="button">
-              Auto-escribir: "EQUIPOS PARA REALIZAR VUELOS FPV"
-            </button>
-            <button class="quick-phrase" id="replayIntroBtn" type="button">
-              Repetir entrada
-            </button>
-          </div>
         </div>
       </div>
     </section>
@@ -1307,7 +1276,6 @@
     ];
 
     const introSplash = document.getElementById('introSplash');
-    const replayIntroBtn = document.getElementById('replayIntroBtn');
     const appRoot = document.getElementById('appRoot');
     const keyFlash = document.getElementById('keyFlash');
     const stage = document.getElementById('stage');
@@ -1317,7 +1285,6 @@
     const animatedDisplay = document.getElementById('animatedDisplay');
     const placeholderText = document.getElementById('placeholderText');
     const animatedChars = document.getElementById('animatedChars');
-    const quickPhraseBtn = document.getElementById('quickPhraseBtn');
     const selectionCounter = document.getElementById('selectionCounter');
     document.getElementById('countLabel').textContent = `${PRODUCTOS.length} resultados`;
 
@@ -1483,11 +1450,6 @@
       clearTimeout(introTimer);
       introSplash.classList.add('exit');
       appRoot.classList.add('entered');
-    });
-
-    replayIntroBtn.addEventListener('click', () => {
-      resetScene();
-      playIntroSequence();
     });
 
     let zoomTimeout = null;
@@ -1884,7 +1846,6 @@
 
     let resultsShown = false;
     let typedCount = 0;
-    let autoTimer = null;
 
     /* Avanza una letra de FIXED_QUERY_TEXT cada vez que el usuario presiona en el teclado de la tablet */
     function stepFixedQueryFromUser() {
@@ -1926,27 +1887,6 @@
       input.value = FIXED_QUERY_TEXT;
       renderAnimatedText(FIXED_QUERY_TEXT);
       triggerSearchResults();
-    }
-
-    function resetScene() {
-      clearInterval(autoTimer);
-      clearInterval(countdownInterval);
-      isProcessingOrder = false;
-      orderOverlay.classList.remove('open');
-      resultsShown = false;
-      typedCount = 0;
-      input.value = '';
-      appRoot.classList.remove('has-results');
-      renderAnimatedText('');
-
-      cards.forEach((item) => {
-        item.setSelected(false);
-        item.card.classList.remove('shown');
-        item.card.style.transition = '';
-        item.card.style.transform = '';
-        item.card.style.opacity = '';
-      });
-      updateSelectionUI();
     }
 
     animatedDisplay.addEventListener('click', () => {
@@ -2002,26 +1942,6 @@
     });
 
     searchSubmitBtn.addEventListener('click', submitSearch);
-
-    quickPhraseBtn.addEventListener('click', () => {
-      getAudioCtx();
-      resetScene();
-      let i = 0;
-      autoTimer = setInterval(() => {
-        const ch = FIXED_QUERY_TEXT[i];
-        typedCount = i + 1;
-        const currentSlice = FIXED_QUERY_TEXT.slice(0, typedCount);
-        input.value = currentSlice;
-        renderAnimatedText(currentSlice);
-        triggerKeyZoom();
-        if (/[A-Z0-9]/i.test(ch)) {
-          playLetterSound();
-        }
-        catapultChar(ch);
-        i++;
-        if (i >= FIXED_QUERY_TEXT.length) clearInterval(autoTimer);
-      }, 65);
-    });
 
     playIntroSequence();
     syncViewportHeight();
