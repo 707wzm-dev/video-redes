@@ -1107,14 +1107,6 @@
       text-transform: uppercase;
     }
 
-    .completed-sub {
-      font-size: clamp(1rem, 3.5vw, 1.35rem);
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      color: #ffffff;
-      text-shadow: 0 0 24px rgba(255, 255, 255, 0.35);
-    }
-
     .lightbox {
       position: fixed;
       inset: 0;
@@ -1315,12 +1307,11 @@
         </svg>
       </div>
 
-      <div class="order-status-title" id="orderStatusTitle">Su pedido está siendo procesado</div>
+      <div class="order-status-title" id="orderStatusTitle">SOLICITUD EN PROCESO</div>
       <div class="countdown-number" id="countdownNumber">3</div>
 
       <div class="completed-banner" id="completedBanner">
         <div class="completed-heading">Solicitud completada</div>
-        <div class="completed-sub">Bienvenido al mundo FPV</div>
       </div>
     </div>
   </div>
@@ -1894,7 +1885,7 @@
       clearTimeout(countdownStartTimer);
       clearInterval(countdownInterval);
 
-      orderStatusTitle.textContent = 'Su pedido está siendo procesado';
+      orderStatusTitle.textContent = 'SOLICITUD EN PROCESO';
       countdownNumber.style.display = 'flex';
       countdownNumber.textContent = '';
       countdownNumber.classList.remove('pop');
