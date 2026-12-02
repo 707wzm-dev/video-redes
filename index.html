@@ -945,7 +945,10 @@
       gap: 16px;
       box-shadow: 0 30px 90px rgba(0, 0, 0, 0.9), 0 0 50px rgba(34, 197, 94, 0.14);
       transform: scale(0.88);
-      transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+                  border-color 0.2s ease,
+                  box-shadow 0.2s ease;
+      will-change: transform;
     }
 
     .order-overlay.open .basket-center-panel {
@@ -956,6 +959,26 @@
       transform: scale(1.06);
       border-color: var(--green);
       box-shadow: 0 30px 90px rgba(0, 0, 0, 0.9), 0 0 65px var(--green-glow);
+    }
+
+    .basket-center-panel.count-hit {
+      animation: panelCountdownShock 0.34s cubic-bezier(0.18, 1.35, 0.32, 1);
+    }
+
+    @keyframes panelCountdownShock {
+      0% {
+        transform: scale(1.09);
+        border-color: #86efac;
+        box-shadow: 0 30px 95px rgba(0, 0, 0, 0.92), 0 0 85px rgba(74, 222, 128, 0.45);
+      }
+      45% {
+        transform: scale(0.985);
+      }
+      100% {
+        transform: scale(1);
+        border-color: rgba(34, 197, 94, 0.45);
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.9), 0 0 50px rgba(34, 197, 94, 0.14);
+      }
     }
 
     .basket-icon-box {
@@ -994,16 +1017,37 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.2s ease, opacity 0.2s ease;
+      will-change: transform, opacity, text-shadow;
     }
 
     .countdown-number.pop {
-      animation: numPop 0.42s cubic-bezier(0.2, 1.35, 0.4, 1);
+      animation: countdownZoomHit 0.52s cubic-bezier(0.14, 1.38, 0.28, 1) forwards;
     }
 
-    @keyframes numPop {
-      0% { transform: scale(0.55); opacity: 0.2; }
-      100% { transform: scale(1); opacity: 1; }
+    @keyframes countdownZoomHit {
+      0% {
+        transform: scale(2.15);
+        opacity: 0;
+        color: #dcfce7;
+        text-shadow: 0 0 75px rgba(74, 222, 128, 1), 0 0 120px rgba(34, 197, 94, 0.85);
+      }
+      32% {
+        transform: scale(0.86);
+        opacity: 1;
+        color: #86efac;
+        text-shadow: 0 0 55px rgba(74, 222, 128, 0.95), 0 0 90px rgba(34, 197, 94, 0.7);
+      }
+      62% {
+        transform: scale(1.14);
+        color: #4ade80;
+        text-shadow: 0 0 46px rgba(74, 222, 128, 0.8);
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+        color: #4ade80;
+        text-shadow: 0 0 40px var(--green-glow);
+      }
     }
 
     .completed-banner {
@@ -1017,6 +1061,11 @@
     .completed-banner.show {
       display: flex;
       animation: numPop 0.45s cubic-bezier(0.2, 1.35, 0.4, 1);
+    }
+
+    @keyframes numPop {
+      0% { transform: scale(0.55); opacity: 0.2; }
+      100% { transform: scale(1); opacity: 1; }
     }
 
     .completed-heading {
@@ -1328,12 +1377,29 @@
       syncViewportHeight();
     });
 
+    /* Audio con ganancia alta y compresor para máximo volumen limpio */
     let audioCtx = null;
+    let masterGain = null;
 
     function getAudioCtx() {
       if (!audioCtx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) audioCtx = new Ctx();
+        if (Ctx) {
+          audioCtx = new Ctx();
+          const compressor = audioCtx.createDynamicsCompressor();
+          compressor.threshold.setValueAtTime(-10, audioCtx.currentTime);
+          compressor.knee.setValueAtTime(12, audioCtx.currentTime);
+          compressor.ratio.setValueAtTime(6, audioCtx.currentTime);
+          compressor.attack.setValueAtTime(0.003, audioCtx.currentTime);
+          compressor.release.setValueAtTime(0.12, audioCtx.currentTime);
+
+          masterGain = audioCtx.createGain();
+          masterGain.gain.setValueAtTime(1.85, audioCtx.currentTime);
+
+          compressor.connect(masterGain);
+          masterGain.connect(audioCtx.destination);
+          audioCtx._out = compressor;
+        }
       }
       if (audioCtx && audioCtx.state === 'suspended') {
         audioCtx.resume().catch(() => {});
@@ -1346,27 +1412,27 @@
       if (!ctx) return;
 
       const now = ctx.currentTime;
-      const dur = 0.042;
+      const dur = 0.05;
 
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(195 + (Math.random() - 0.5) * 24, now);
-      osc.frequency.exponentialRampToValueAtTime(65, now + dur);
+      osc.frequency.setValueAtTime(205 + (Math.random() - 0.5) * 28, now);
+      osc.frequency.exponentialRampToValueAtTime(62, now + dur);
 
-      gain.gain.setValueAtTime(0.18, now);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      gain.gain.setValueAtTime(0.45, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(ctx._out);
       osc.start(now);
-      osc.stop(now + dur + 0.005);
+      osc.stop(now + dur + 0.006);
 
-      const bufferSize = Math.floor(ctx.sampleRate * 0.012);
+      const bufferSize = Math.floor(ctx.sampleRate * 0.015);
       const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
       const data = noiseBuffer.getChannelData(0);
       for (let i = 0; i < bufferSize; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.3));
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.32));
       }
 
       const noise = ctx.createBufferSource();
@@ -1374,16 +1440,16 @@
 
       const filter = ctx.createBiquadFilter();
       filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(2400, now);
+      filter.frequency.setValueAtTime(2500, now);
       filter.Q.setValueAtTime(2.0, now);
 
       const noiseGain = ctx.createGain();
-      noiseGain.gain.setValueAtTime(0.14, now);
-      noiseGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.012);
+      noiseGain.gain.setValueAtTime(0.38, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.015);
 
       noise.connect(filter);
       filter.connect(noiseGain);
-      noiseGain.connect(ctx.destination);
+      noiseGain.connect(ctx._out);
       noise.start(now);
     }
 
@@ -1393,15 +1459,48 @@
       const now = ctx.currentTime;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(isSelected ? 520 : 340, now);
-      osc.frequency.exponentialRampToValueAtTime(isSelected ? 780 : 240, now + 0.07);
-      gain.gain.setValueAtTime(0.12, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(isSelected ? 540 : 350, now);
+      osc.frequency.exponentialRampToValueAtTime(isSelected ? 820 : 230, now + 0.09);
+      gain.gain.setValueAtTime(0.42, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(ctx._out);
       osc.start(now);
-      osc.stop(now + 0.08);
+      osc.stop(now + 0.1);
+    }
+
+    function playCountdownHitSound(num) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      /* Golpe grave de impacto */
+      const punchOsc = ctx.createOscillator();
+      const punchGain = ctx.createGain();
+      punchOsc.type = 'sine';
+      const baseFreq = num === 1 ? 185 : 150;
+      punchOsc.frequency.setValueAtTime(baseFreq, now);
+      punchOsc.frequency.exponentialRampToValueAtTime(42, now + 0.18);
+      punchGain.gain.setValueAtTime(0.75, now);
+      punchGain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+      punchOsc.connect(punchGain);
+      punchGain.connect(ctx._out);
+      punchOsc.start(now);
+      punchOsc.stop(now + 0.2);
+
+      /* Tono agudo de conteo */
+      const beepOsc = ctx.createOscillator();
+      const beepGain = ctx.createGain();
+      beepOsc.type = 'triangle';
+      const pitch = num === 3 ? 520 : num === 2 ? 640 : 880;
+      beepOsc.frequency.setValueAtTime(pitch, now);
+      beepGain.gain.setValueAtTime(0.45, now);
+      beepGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      beepOsc.connect(beepGain);
+      beepGain.connect(ctx._out);
+      beepOsc.start(now);
+      beepOsc.stop(now + 0.15);
     }
 
     function playCompleteTone() {
@@ -1409,17 +1508,17 @@
       if (!ctx) return;
       const notes = [440, 554.37, 659.25, 880];
       notes.forEach((freq, idx) => {
-        const now = ctx.currentTime + idx * 0.07;
+        const now = ctx.currentTime + idx * 0.075;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.12, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        gain.gain.setValueAtTime(0.42, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(ctx._out);
         osc.start(now);
-        osc.stop(now + 0.17);
+        osc.stop(now + 0.21);
       });
     }
 
@@ -1591,6 +1690,20 @@
     const cards = [];
     let isProcessingOrder = false;
     let countdownInterval = null;
+    let countdownStartTimer = null;
+
+    function triggerCountdownNumberHit(num) {
+      countdownNumber.textContent = String(num);
+      countdownNumber.classList.remove('pop');
+      basketPanel.classList.remove('count-hit');
+      void countdownNumber.offsetWidth;
+      countdownNumber.classList.add('pop');
+      basketPanel.classList.add('count-hit');
+      playCountdownHitSound(num);
+      setTimeout(() => {
+        basketPanel.classList.remove('count-hit');
+      }, 360);
+    }
 
     function updateSelectionUI() {
       const selectedCount = cards.filter((c) => c.isSelected()).length;
@@ -1606,10 +1719,13 @@
       isProcessingOrder = true;
       closeLightbox();
       input.blur();
+      clearTimeout(countdownStartTimer);
+      clearInterval(countdownInterval);
 
       orderStatusTitle.textContent = 'Su pedido está siendo procesado';
       countdownNumber.style.display = 'flex';
-      countdownNumber.textContent = '3';
+      countdownNumber.textContent = '';
+      countdownNumber.classList.remove('pop');
       completedBanner.classList.remove('show');
       orderOverlay.classList.add('open');
 
@@ -1652,38 +1768,36 @@
         });
       });
 
-      let currentCount = 3;
-      countdownNumber.textContent = String(currentCount);
-      countdownNumber.classList.remove('pop');
-      void countdownNumber.offsetWidth;
-      countdownNumber.classList.add('pop');
-      playSelectTone(true);
+      /* El conteo regresivo inicia una vez terminada la animación de entrada a la canasta para que el "3" se vea claro */
+      const totalFlyDurationMs = 680 + (PRODUCTOS.length - 1) * 130 + 180;
 
-      clearInterval(countdownInterval);
-      countdownInterval = setInterval(() => {
-        currentCount -= 1;
-        if (currentCount >= 1) {
-          countdownNumber.textContent = String(currentCount);
-          countdownNumber.classList.remove('pop');
-          void countdownNumber.offsetWidth;
-          countdownNumber.classList.add('pop');
-          playSelectTone(true);
-        } else {
-          clearInterval(countdownInterval);
-          countdownNumber.style.display = 'none';
-          orderStatusTitle.textContent = '';
-          completedBanner.classList.add('show');
-          playCompleteTone();
-        }
-      }, 1000);
+      countdownStartTimer = setTimeout(() => {
+        let currentCount = 3;
+        triggerCountdownNumberHit(currentCount);
+
+        countdownInterval = setInterval(() => {
+          currentCount -= 1;
+          if (currentCount >= 1) {
+            triggerCountdownNumberHit(currentCount);
+          } else {
+            clearInterval(countdownInterval);
+            countdownNumber.style.display = 'none';
+            orderStatusTitle.textContent = '';
+            completedBanner.classList.add('show');
+            playCompleteTone();
+          }
+        }, 1000);
+      }, totalFlyDurationMs);
     }
 
     function resetBasketSequence() {
+      clearTimeout(countdownStartTimer);
       clearInterval(countdownInterval);
       isProcessingOrder = false;
       orderOverlay.classList.remove('open');
       completedBanner.classList.remove('show');
       countdownNumber.style.display = 'flex';
+      countdownNumber.textContent = '3';
       cards.forEach((item) => item.setSelected(false));
       updateSelectionUI();
     }
