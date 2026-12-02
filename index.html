@@ -13,6 +13,8 @@
       --border-strong: rgba(255, 255, 255, 0.2);
       --text: #f4f4f6;
       --text-muted: #8a8a95;
+      --green: #22c55e;
+      --green-glow: rgba(34, 197, 94, 0.45);
     }
 
     * {
@@ -314,7 +316,8 @@
       margin-top: 14px;
       display: none;
       justify-content: space-between;
-      font-size: 0.76rem;
+      align-items: center;
+      font-size: 0.78rem;
       color: var(--text-muted);
       opacity: 0;
       transform: translateY(6px);
@@ -325,6 +328,21 @@
       display: flex;
       opacity: 1;
       transform: translateY(0);
+    }
+
+    .selection-counter {
+      color: var(--text);
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-strong);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .selection-counter.complete {
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.6);
+      background: rgba(34, 197, 94, 0.14);
     }
 
     .stage {
@@ -391,7 +409,8 @@
       transform: translateY(22px) scale(0.95);
       transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
                   transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-                  border-color 0.18s ease;
+                  border-color 0.2s ease,
+                  box-shadow 0.2s ease;
       will-change: transform, opacity;
       z-index: 2;
     }
@@ -401,9 +420,55 @@
       transform: translate3d(0, 0, 0) scale(1);
     }
 
-    .card.shown:active {
-      transform: translate3d(0, 0, 0) scale(0.98);
-      border-color: rgba(255, 255, 255, 0.42);
+    .card.selected {
+      border-color: var(--green);
+      box-shadow: 0 0 28px rgba(34, 197, 94, 0.22), 0 18px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    .select-circle-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      background: rgba(10, 10, 14, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 6;
+      transition: transform 0.16s cubic-bezier(0.2, 1.3, 0.4, 1),
+                  background 0.18s ease,
+                  border-color 0.18s ease,
+                  box-shadow 0.18s ease;
+    }
+
+    .select-circle-btn:active {
+      transform: scale(0.88);
+    }
+
+    .card.selected .select-circle-btn {
+      background: var(--green);
+      border-color: #86efac;
+      box-shadow: 0 0 18px var(--green-glow);
+      transform: scale(1.06);
+    }
+
+    .select-check {
+      width: 17px;
+      height: 17px;
+      color: #052e16;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.2, 1.3, 0.4, 1);
+    }
+
+    .card.selected .select-check {
+      opacity: 1;
+      transform: scale(1);
     }
 
     .photo-box {
@@ -456,10 +521,10 @@
         flex-direction: row;
         align-items: center;
         gap: 12px;
-        padding: 10px 14px;
+        padding: 10px 48px 10px 14px;
       }
       .photo-box {
-        width: 112px;
+        width: 104px;
         height: 100%;
         flex: none;
         margin-bottom: 0;
@@ -469,6 +534,14 @@
         display: flex;
         flex-direction: column;
         gap: 6px;
+      }
+      .select-circle-btn {
+        top: 50%;
+        right: 10px;
+        transform: translateY(-50%);
+      }
+      .card.selected .select-circle-btn {
+        transform: translateY(-50%) scale(1.06);
       }
     }
 
@@ -496,6 +569,193 @@
       text-transform: uppercase;
     }
 
+    /* Flyer animado entrando a la canasta */
+    .basket-flyer {
+      position: fixed;
+      left: var(--from-x, 50vw);
+      top: var(--from-y, 50vh);
+      width: var(--from-w, 220px);
+      height: var(--from-h, 180px);
+      background: linear-gradient(165deg, #181820 0%, #101015 100%);
+      border: 2px solid var(--green);
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 0 36px var(--green-glow);
+      pointer-events: none;
+      z-index: 1450;
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+      transition: left 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+                  top 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.45s ease-in 0.14s;
+      will-change: left, top, transform, opacity;
+    }
+
+    .basket-flyer img {
+      max-width: 85%;
+      max-height: 70%;
+      object-fit: contain;
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 4px;
+    }
+
+    .basket-flyer span {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #86efac;
+      white-space: nowrap;
+    }
+
+    .basket-flyer.to-basket {
+      left: var(--to-x, 50vw);
+      top: var(--to-y, 50vh);
+      transform: translate(-50%, -50%) scale(0.24) rotate(8deg);
+      opacity: 0;
+    }
+
+    /* Overlay central de Canasta y Cuenta Regresiva */
+    .order-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 8, 0.92);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 1400;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+    }
+
+    .order-overlay.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .basket-center-panel {
+      width: min(92vw, 480px);
+      background: linear-gradient(170deg, #15151c 0%, #0c0c10 100%);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 26px;
+      padding: 32px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.9), 0 0 50px rgba(34, 197, 94, 0.14);
+      transform: scale(0.88);
+      transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .order-overlay.open .basket-center-panel {
+      transform: scale(1);
+    }
+
+    .basket-center-panel.bump {
+      transform: scale(1.06);
+      border-color: var(--green);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.9), 0 0 65px var(--green-glow);
+    }
+
+    .basket-icon-box {
+      width: 112px;
+      height: 112px;
+      border-radius: 28px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 2px solid rgba(34, 197, 94, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #4ade80;
+      box-shadow: 0 0 40px rgba(34, 197, 94, 0.22);
+    }
+
+    .basket-icon-box svg {
+      width: 60px;
+      height: 60px;
+    }
+
+    .order-status-title {
+      font-size: clamp(1.1rem, 3.6vw, 1.45rem);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .countdown-number {
+      font-size: clamp(4.2rem, 16vw, 7rem);
+      font-weight: 900;
+      line-height: 1;
+      color: #4ade80;
+      text-shadow: 0 0 40px var(--green-glow);
+      min-height: 1.05em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .countdown-number.pop {
+      animation: numPop 0.42s cubic-bezier(0.2, 1.35, 0.4, 1);
+    }
+
+    @keyframes numPop {
+      0% { transform: scale(0.55); opacity: 0.2; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .completed-banner {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .completed-banner.show {
+      display: flex;
+      animation: numPop 0.45s cubic-bezier(0.2, 1.35, 0.4, 1);
+    }
+
+    .completed-heading {
+      font-size: clamp(1.3rem, 4.4vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #4ade80;
+      text-transform: uppercase;
+    }
+
+    .completed-sub {
+      font-size: clamp(1rem, 3.5vw, 1.35rem);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #ffffff;
+      text-shadow: 0 0 24px rgba(255, 255, 255, 0.35);
+    }
+
+    .order-replay-btn {
+      margin-top: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Lightbox */
     .lightbox {
       position: fixed;
       inset: 0;
@@ -641,12 +901,35 @@
 
     <div class="results-bar" id="resultsBar">
       <span id="countLabel">3 resultados</span>
-      <span>Toca para ver carrusel</span>
+      <span class="selection-counter" id="selectionCounter">Seleccionados: 0 / 3</span>
     </div>
 
     <main class="stage" id="stage"></main>
   </div>
 
+  <!-- Overlay central de Canasta + Cuenta Regresiva -->
+  <div class="order-overlay" id="orderOverlay">
+    <div class="basket-center-panel" id="basketPanel">
+      <div class="basket-icon-box" id="basketIconBox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <path d="M16 10a4 4 0 0 1-8 0"></path>
+        </svg>
+      </div>
+
+      <div class="order-status-title" id="orderStatusTitle">Su pedido está siendo procesado</div>
+      <div class="countdown-number" id="countdownNumber">3</div>
+
+      <div class="completed-banner" id="completedBanner">
+        <div class="completed-heading">Solicitud completada</div>
+        <div class="completed-sub">Bienvenido al mundo FPV</div>
+        <button class="order-replay-btn" id="replayOrderBtn" type="button">Reiniciar toma</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox con carrusel automático -->
   <div class="lightbox" id="lightbox">
     <div class="lightbox-card" id="lightboxCard">
       <div class="lightbox-header">
@@ -701,7 +984,15 @@
     const placeholderText = document.getElementById('placeholderText');
     const animatedChars = document.getElementById('animatedChars');
     const quickPhraseBtn = document.getElementById('quickPhraseBtn');
+    const selectionCounter = document.getElementById('selectionCounter');
     document.getElementById('countLabel').textContent = `${PRODUCTOS.length} resultados`;
+
+    const orderOverlay = document.getElementById('orderOverlay');
+    const basketPanel = document.getElementById('basketPanel');
+    const orderStatusTitle = document.getElementById('orderStatusTitle');
+    const countdownNumber = document.getElementById('countdownNumber');
+    const completedBanner = document.getElementById('completedBanner');
+    const replayOrderBtn = document.getElementById('replayOrderBtn');
 
     const lightbox = document.getElementById('lightbox');
     const lightboxTitle = document.getElementById('lightboxTitle');
@@ -769,6 +1060,42 @@
       noise.start(now);
     }
 
+    function playSelectTone(isSelected) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(isSelected ? 520 : 340, now);
+      osc.frequency.exponentialRampToValueAtTime(isSelected ? 780 : 240, now + 0.07);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.08);
+    }
+
+    function playCompleteTone() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const notes = [440, 554.37, 659.25, 880];
+      notes.forEach((freq, idx) => {
+        const now = ctx.currentTime + idx * 0.07;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      });
+    }
+
     let zoomTimeout = null;
 
     function triggerKeyZoom() {
@@ -801,6 +1128,7 @@
       return `data:image/svg+xml;utf8,${encoded}`;
     }
 
+    /* Carrusel automático en Lightbox */
     let activeLightboxProd = null;
     let activeLightboxIdx = 0;
     let carouselTimer = null;
@@ -905,7 +1233,107 @@
     });
     lightboxClose.addEventListener('click', closeLightbox);
 
+    /* Selección de los 3 productos + Canasta + Cuenta Regresiva */
     const cards = [];
+    let isProcessingOrder = false;
+    let countdownInterval = null;
+
+    function updateSelectionUI() {
+      const selectedCount = cards.filter((c) => c.isSelected()).length;
+      selectionCounter.textContent = `Seleccionados: ${selectedCount} / ${PRODUCTOS.length}`;
+      selectionCounter.classList.toggle('complete', selectedCount === PRODUCTOS.length);
+
+      if (selectedCount === PRODUCTOS.length && !isProcessingOrder) {
+        launchBasketSequence();
+      }
+    }
+
+    function launchBasketSequence() {
+      isProcessingOrder = true;
+      closeLightbox();
+
+      orderStatusTitle.textContent = 'Su pedido está siendo procesado';
+      countdownNumber.style.display = 'flex';
+      countdownNumber.textContent = '3';
+      completedBanner.classList.remove('show');
+      orderOverlay.classList.add('open');
+
+      requestAnimationFrame(() => {
+        const panelRect = basketPanel.getBoundingClientRect();
+        const toX = panelRect.left + panelRect.width / 2;
+        const toY = panelRect.top + 68;
+
+        cards.forEach(({ card, prod, getCurrentPhoto }, idx) => {
+          const rect = card.getBoundingClientRect();
+          const flyer = document.createElement('div');
+          flyer.className = 'basket-flyer';
+          flyer.style.setProperty('--from-x', `${rect.left + rect.width / 2}px`);
+          flyer.style.setProperty('--from-y', `${rect.top + rect.height / 2}px`);
+          flyer.style.setProperty('--from-w', `${rect.width}px`);
+          flyer.style.setProperty('--from-h', `${rect.height}px`);
+          flyer.style.setProperty('--to-x', `${toX}px`);
+          flyer.style.setProperty('--to-y', `${toY}px`);
+
+          const fImg = document.createElement('img');
+          fImg.src = prod.fotos[getCurrentPhoto()] || prod.fotos[0];
+          fImg.alt = prod.titulo;
+
+          const fLabel = document.createElement('span');
+          fLabel.textContent = prod.titulo;
+
+          flyer.appendChild(fImg);
+          flyer.appendChild(fLabel);
+          document.body.appendChild(flyer);
+
+          setTimeout(() => {
+            flyer.classList.add('to-basket');
+          }, 90 + idx * 130);
+
+          setTimeout(() => {
+            basketPanel.classList.add('bump');
+            setTimeout(() => basketPanel.classList.remove('bump'), 160);
+            flyer.remove();
+          }, 680 + idx * 130);
+        });
+      });
+
+      let currentCount = 3;
+      countdownNumber.textContent = String(currentCount);
+      countdownNumber.classList.remove('pop');
+      void countdownNumber.offsetWidth;
+      countdownNumber.classList.add('pop');
+      playSelectTone(true);
+
+      clearInterval(countdownInterval);
+      countdownInterval = setInterval(() => {
+        currentCount -= 1;
+        if (currentCount >= 1) {
+          countdownNumber.textContent = String(currentCount);
+          countdownNumber.classList.remove('pop');
+          void countdownNumber.offsetWidth;
+          countdownNumber.classList.add('pop');
+          playSelectTone(true);
+        } else {
+          clearInterval(countdownInterval);
+          countdownNumber.style.display = 'none';
+          orderStatusTitle.textContent = '';
+          completedBanner.classList.add('show');
+          playCompleteTone();
+        }
+      }, 1000);
+    }
+
+    function resetBasketSequence() {
+      clearInterval(countdownInterval);
+      isProcessingOrder = false;
+      orderOverlay.classList.remove('open');
+      completedBanner.classList.remove('show');
+      countdownNumber.style.display = 'flex';
+      cards.forEach((item) => item.setSelected(false));
+      updateSelectionUI();
+    }
+
+    replayOrderBtn.addEventListener('click', resetBasketSequence);
 
     PRODUCTOS.forEach((prod) => {
       const slot = document.createElement('div');
@@ -915,6 +1343,31 @@
       card.className = 'card';
 
       let currentPhoto = 0;
+      let selected = false;
+
+      const selectBtn = document.createElement('button');
+      selectBtn.type = 'button';
+      selectBtn.className = 'select-circle-btn';
+      selectBtn.setAttribute('aria-label', `Seleccionar ${prod.titulo}`);
+      selectBtn.innerHTML = `
+        <svg class="select-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      `;
+
+      function setSelected(val) {
+        selected = val;
+        card.classList.toggle('selected', selected);
+      }
+
+      selectBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!card.classList.contains('shown') || isProcessingOrder) return;
+        getAudioCtx();
+        setSelected(!selected);
+        playSelectTone(selected);
+        updateSelectionUI();
+      });
 
       const photoBox = document.createElement('div');
       photoBox.className = 'photo-box';
@@ -960,14 +1413,22 @@
 
       body.appendChild(title);
       body.appendChild(tagsWrap);
+      card.appendChild(selectBtn);
       card.appendChild(photoBox);
       card.appendChild(body);
       slot.appendChild(card);
       stage.appendChild(slot);
-      cards.push({ card, prod, getCurrentPhoto: () => currentPhoto });
+
+      cards.push({
+        card,
+        prod,
+        getCurrentPhoto: () => currentPhoto,
+        isSelected: () => selected,
+        setSelected
+      });
 
       card.addEventListener('click', () => {
-        if (!card.classList.contains('shown')) return;
+        if (!card.classList.contains('shown') || isProcessingOrder) return;
         openLightbox(prod, currentPhoto);
       });
     });
@@ -1059,18 +1520,23 @@
 
     function resetScene() {
       clearInterval(autoTimer);
+      clearInterval(countdownInterval);
+      isProcessingOrder = false;
+      orderOverlay.classList.remove('open');
       resultsShown = false;
       prevText = '';
       input.value = '';
       appRoot.classList.remove('has-results');
       renderAnimatedText('');
 
-      cards.forEach(({ card }) => {
-        card.classList.remove('shown');
-        card.style.transition = '';
-        card.style.transform = '';
-        card.style.opacity = '';
+      cards.forEach((item) => {
+        item.setSelected(false);
+        item.card.classList.remove('shown');
+        item.card.style.transition = '';
+        item.card.style.transform = '';
+        item.card.style.opacity = '';
       });
+      updateSelectionUI();
     }
 
     animatedDisplay.addEventListener('click', () => {
