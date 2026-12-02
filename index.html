@@ -385,12 +385,13 @@
       flex-direction: column;
       justify-content: space-between;
       box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55);
-      touch-action: none;
+      touch-action: manipulation;
       cursor: pointer;
       opacity: 0;
       transform: translateY(22px) scale(0.95);
       transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+                  transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.18s ease;
       will-change: transform, opacity;
       z-index: 2;
     }
@@ -400,16 +401,9 @@
       transform: translate3d(0, 0, 0) scale(1);
     }
 
-    .card.dragging {
-      transition: none;
-      cursor: grabbing;
+    .card.shown:active {
+      transform: translate3d(0, 0, 0) scale(0.98);
       border-color: rgba(255, 255, 255, 0.42);
-      z-index: 20;
-    }
-
-    .card.launched {
-      pointer-events: none;
-      z-index: 30;
     }
 
     .photo-box {
@@ -647,7 +641,7 @@
 
     <div class="results-bar" id="resultsBar">
       <span id="countLabel">3 resultados</span>
-      <span>Toca para ver · Desliza para lanzar</span>
+      <span>Toca para ver carrusel</span>
     </div>
 
     <main class="stage" id="stage"></main>
@@ -937,7 +931,7 @@
         prod.fotos.forEach((src, idx) => {
           const dot = document.createElement('span');
           dot.className = 'photo-dot' + (idx === 0 ? ' active' : '');
-          dot.addEventListener('pointerdown', (e) => {
+          dot.addEventListener('click', (e) => {
             e.stopPropagation();
             currentPhoto = idx;
             img.src = prod.fotos[idx];
@@ -971,6 +965,11 @@
       slot.appendChild(card);
       stage.appendChild(slot);
       cards.push({ card, prod, getCurrentPhoto: () => currentPhoto });
+
+      card.addEventListener('click', () => {
+        if (!card.classList.contains('shown')) return;
+        openLightbox(prod, currentPhoto);
+      });
     });
 
     function renderAnimatedText(text) {
@@ -1040,7 +1039,6 @@
 
       requestAnimationFrame(() => {
         cards.forEach(({ card }, i) => {
-          card.classList.remove('launched', 'dragging');
           card.style.transition = '';
           card.style.transform = '';
           card.style.opacity = '';
@@ -1068,7 +1066,7 @@
       renderAnimatedText('');
 
       cards.forEach(({ card }) => {
-        card.classList.remove('shown', 'launched', 'dragging');
+        card.classList.remove('shown');
         card.style.transition = '';
         card.style.transform = '';
         card.style.opacity = '';
@@ -1126,109 +1124,6 @@
         i++;
         if (i >= phrase.length) clearInterval(autoTimer);
       }, 85);
-    });
-
-    cards.forEach(({ card, prod, getCurrentPhoto }) => {
-      let startX = 0, startY = 0, dx = 0, dy = 0;
-      let lastX = 0, lastY = 0, lastT = 0, vx = 0, vy = 0;
-      let pointerDownActive = false;
-      let captured = false;
-      let isDragging = false;
-      let moved = false;
-      let openedOnTouch = false;
-
-      card.addEventListener('pointerdown', (e) => {
-        if (!card.classList.contains('shown') || card.classList.contains('launched')) return;
-        pointerDownActive = true;
-        captured = false;
-        isDragging = false;
-        moved = false;
-        openedOnTouch = false;
-        startX = lastX = e.clientX;
-        startY = lastY = e.clientY;
-        lastT = performance.now();
-        vx = vy = dx = dy = 0;
-      });
-
-      card.addEventListener('pointermove', (e) => {
-        if (!pointerDownActive) return;
-        const now = performance.now();
-        const dt = Math.max(now - lastT, 8);
-        dx = e.clientX - startX;
-        dy = e.clientY - startY;
-
-        if (!isDragging && Math.hypot(dx, dy) > 14) {
-          isDragging = true;
-          moved = true;
-          card.classList.add('dragging');
-          if (card.setPointerCapture) {
-            card.setPointerCapture(e.pointerId);
-            captured = true;
-          }
-        }
-
-        if (isDragging) {
-          vx = (e.clientX - lastX) / dt;
-          vy = (e.clientY - lastY) / dt;
-          lastX = e.clientX;
-          lastY = e.clientY;
-          lastT = now;
-          card.style.transform = `translate3d(${dx}px, ${dy}px, 0) rotate(${dx * 0.045}deg) scale(1.03)`;
-        }
-      });
-
-      function onRelease(e) {
-        if (!pointerDownActive) return;
-        pointerDownActive = false;
-
-        if (captured && card.hasPointerCapture && card.hasPointerCapture(e.pointerId)) {
-          card.releasePointerCapture(e.pointerId);
-        }
-        captured = false;
-
-        const dist = Math.hypot(dx, dy);
-        const speed = Math.hypot(vx, vy);
-
-        if (isDragging && (dist > 60 || speed > 0.35)) {
-          isDragging = false;
-          card.classList.remove('dragging');
-          card.classList.add('launched');
-          let ux = vx !== 0 || vy !== 0 ? vx : dx;
-          let uy = vx !== 0 || vy !== 0 ? vy : dy;
-          const mag = Math.hypot(ux, uy) || 1;
-          ux /= mag;
-          uy /= mag;
-
-          const span = Math.max(window.innerWidth, window.innerHeight) * 1.45;
-          card.style.transition = 'transform 0.48s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.42s ease-out';
-          card.style.transform = `translate3d(${dx + ux * span}px, ${dy + uy * span}px, 0) rotate(${ux * 28}deg) scale(0.92)`;
-          card.style.opacity = '0';
-          return;
-        }
-
-        isDragging = false;
-        card.classList.remove('dragging');
-        card.style.transition = 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)';
-        card.style.transform = 'translate3d(0, 0, 0) rotate(0deg) scale(1)';
-
-        if (!moved && dist <= 28) {
-          openedOnTouch = true;
-          openLightbox(prod, getCurrentPhoto());
-          setTimeout(() => { openedOnTouch = false; }, 350);
-        }
-      }
-
-      card.addEventListener('pointerup', onRelease);
-      card.addEventListener('pointercancel', onRelease);
-
-      card.addEventListener('click', () => {
-        if (openedOnTouch || moved) {
-          moved = false;
-          return;
-        }
-        if (!card.classList.contains('shown') || card.classList.contains('launched')) return;
-        openLightbox(prod, getCurrentPhoto());
-      });
     });
   </script>
 </body>
